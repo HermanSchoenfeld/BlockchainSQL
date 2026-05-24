@@ -22,6 +22,7 @@ namespace BlockchainSQL.Processing {
         private readonly BulkFetchActionCache<byte[], BlockPtr> _bulkLoadedBlockDbCache; 
         private readonly ICache<byte[], BlockPtr> _blockCache;
         private readonly ICache<int, int> _branchHeightCache;
+        private readonly ICache<int, double> _branchWorkCache;
         private readonly SynchronizedDictionary<byte[], BlockPtr> _processedBlocks;
         private readonly SynchronizedDictionary<int, Branch> _generatedBranches;
         private readonly Branch _mainChain;
@@ -57,6 +58,13 @@ namespace BlockchainSQL.Processing {
                     MaxBranchHeightFromPipelineStreamBlocks(branchID) ?? 
                     MaxBranchHeightFromDB(branchID) ?? 
                     0
+            );
+            _branchWorkCache = new ActionCache<int, double>(
+                branchID =>
+                    MaxBranchWorkFromProcessedBlocks(branchID) ?? 
+                    MaxBranchWorkFromPipelineStreamBlocks(branchID) ?? 
+                    MaxBranchWorkFromDB(branchID) ?? 
+                    0.0
             );
         }
 
@@ -98,6 +106,8 @@ namespace BlockchainSQL.Processing {
 
                     wipBlock.Block.Height = 0;
                     wipBlock.Block.Branch = _mainChain;
+                    _branchHeightCache.Set(_mainChain.ID, 0);
+                    _branchWorkCache.Set(_mainChain.ID, Math.Max(wipBlock.Block.Difficulty, 1.0));
 
                     #endregion
                 } else {
@@ -136,6 +146,10 @@ namespace BlockchainSQL.Processing {
 
                     #region Place block in appropriate branch
 
+                    // Work contributed by this block (minimum 1.0 so that when difficulty is 0, most-work degrades to longest-chain)
+                    var blockWork = Math.Max(wipBlock.Block.Difficulty, 1.0);
+                    var wipBlockCumulativeWork = prevBlock.CumulativeWork + blockWork;
+
                     switch ((KnownBranches) prevBlock.Branch.ID) {
                         case KnownBranches.Invalid:
                             // Joining an invalid block, all part of the invalid block set
@@ -164,8 +178,8 @@ namespace BlockchainSQL.Processing {
                             wipBlock.Block.Height = prevBlock.Height.Value + 1;
                             var orphanBranchHeight = _branchHeightCache[prevBlock.Branch.ID];
                             if (orphanBranchHeight == prevBlock.Height) {
-                                var rootHeight = _branchHeightCache[_mainChain.ID];
-                                if (wipBlock.Block.Height > rootHeight) {
+                                var rootWork = _branchWorkCache[_mainChain.ID];
+                                if (wipBlockCumulativeWork > rootWork) {
                                     #region  (2) Appends end of orphan branch, and orphan branch becomes root branch
 
                                     // avoid race conditions with parallel perist task (if running)
@@ -213,7 +227,7 @@ namespace BlockchainSQL.Processing {
                                     #endregion
                                 }
                             } else {
-                                #region (3) block forks the previous block branch without affecting root branch (since root is still larger)
+                                #region (3) block forks the previous block branch without affecting root branch (since root still has more work)
 
                                 wipBlock.Block.Branch = NewBranch(wipBlock.Block.Height, wipBlock.Block.TimeStampUnix, wipBlock.Block.TimeStampUtc, prevBlock.Branch.ID);
 
@@ -222,11 +236,14 @@ namespace BlockchainSQL.Processing {
                             break;
                     }
                     _branchHeightCache.Set(wipBlock.Block.Branch.ID, wipBlock.Block.Height);
+                    _branchWorkCache.Set(wipBlock.Block.Branch.ID, wipBlockCumulativeWork);
 
                     #endregion
                 }
                 blocksToSequence.RemoveFirst();
-                _processedBlocks.Add(wipBlock.Block.Hash, new BlockPtr(wipBlock.Block));
+                var newBlockPtr = new BlockPtr(wipBlock.Block);
+                newBlockPtr.CumulativeWork = _branchWorkCache[wipBlock.Block.Branch.ID];
+                _processedBlocks.Add(wipBlock.Block.Hash, newBlockPtr);
                 results.Add(wipBlock);
             }
 
@@ -266,7 +283,8 @@ namespace BlockchainSQL.Processing {
                 return null;
             var newBranch =  NewBranch(atHeight, (uint)unixTime, Tools.Time.FromUnixTime((uint)unixTime), branchID);
             MigrateBranch(branchID, atHeight, newBranch, justProcessedBlocks);
-            _branchHeightCache.Set(branchID, atHeight - 1);           
+            _branchHeightCache.Set(branchID, atHeight - 1);
+            _branchWorkCache.Invalidate(branchID);
             return newBranch;
         }
 
@@ -348,6 +366,8 @@ namespace BlockchainSQL.Processing {
 
             _branchHeightCache.Set(fromBranchID, fromBlockHeight - 1);
             _branchHeightCache.Invalidate(toBranch.ID);
+            _branchWorkCache.Invalidate(fromBranchID);
+            _branchWorkCache.Invalidate(toBranch.ID);
         }
 
         protected virtual void DeleteBranch(int branchID) {
@@ -356,6 +376,7 @@ namespace BlockchainSQL.Processing {
                 _generatedBranches.Remove(branchID);
             }
             _branchHeightCache.Invalidate(branchID);
+            _branchWorkCache.Invalidate(branchID);
         }
 
         protected virtual IEnumerable<Branch> GetPathFromRootToOrphanBranch(int endOrphanBranchID, HashSet<long> recursionPreventor = null) {
@@ -402,6 +423,39 @@ namespace BlockchainSQL.Processing {
         protected int? MaxBranchHeightFromDB(int branchID) {
             using (var scope = DAC.BeginDirtyReadScope()) {
                 return DAC.ExecuteScalar<int?>("SELECT MAX(Height) FROM Block WHERE BranchID = {0}".FormatWith(branchID));
+            }
+        }
+
+        protected double? MaxBranchWorkFromProcessedBlocks(int branchID) {
+            if (_processedBlocks.Values.Any(b => b.Branch.ID == branchID)) {
+                return _processedBlocks.Values.Where(b => b.Branch.ID == branchID).Max(b => b.CumulativeWork);
+            }
+            return null;
+        }
+
+        protected double? MaxBranchWorkFromPipelineStreamBlocks(int branchID) {
+            var pipelineScope = WipPipelineScope.Current;
+            if (pipelineScope != null) {
+                using (pipelineScope.PipelineBlocks.EnterReadScope()) {
+                    var relevantPipelineBlocks = pipelineScope.PipelineBlocks.Values.Where(b => b.Block.Branch != null && b.Block.Branch.ID == branchID);
+                    if (relevantPipelineBlocks.Any()) {
+                        // Approximate: use height as work proxy for pipeline blocks (each contributes at least 1 unit)
+                        return (double?)relevantPipelineBlocks.Max(b => b.Block.Height) + 1.0;
+                    }
+                }
+            }
+            return null;
+        }
+
+        protected double? MaxBranchWorkFromDB(int branchID) {
+            using (var scope = DAC.BeginDirtyReadScope()) {
+                // Sum of difficulty for all blocks in the branch chain gives cumulative work
+                // Use COALESCE to treat 0-difficulty blocks as contributing 1 unit of work each
+                var blockCount = DAC.ExecuteScalar<int?>("SELECT COUNT(*) FROM Block WHERE BranchID = {0}".FormatWith(branchID));
+                if (blockCount == null || blockCount == 0)
+                    return null;
+                var sumDifficulty = DAC.ExecuteScalar<double?>("SELECT SUM(CASE WHEN Difficulty > 0 THEN Difficulty ELSE 1 END) FROM Block WHERE BranchID = {0}".FormatWith(branchID));
+                return sumDifficulty;
             }
         }
 
@@ -460,15 +514,19 @@ namespace BlockchainSQL.Processing {
         #region Inner Classes
         protected class BlockPtr {
 
-            public BlockPtr(Block block) : this(block.Height, block.Branch) {
+            public BlockPtr(Block block) : this(block.Height, block.Branch, 0) {
             }
-            public BlockPtr(int? height, Branch branch) {
+            public BlockPtr(int? height, Branch branch) : this(height, branch, 0) {
+            }
+            public BlockPtr(int? height, Branch branch, double cumulativeWork) {
                 Height = height;
                 Branch = branch;
+                CumulativeWork = cumulativeWork;
             }
 
             public int? Height;
             public Branch Branch;
+            public double CumulativeWork;
         }
 
         #endregion
