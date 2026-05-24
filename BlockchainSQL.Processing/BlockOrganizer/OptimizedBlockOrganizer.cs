@@ -101,13 +101,15 @@ namespace BlockchainSQL.Processing {
                     continue;
                 }
 
+                double wipBlockCumulativeWork = 0;
                 if (wipBlock.Block.IsGenesisBlock()) {
                     #region Block is genesis block of mainchain
 
                     wipBlock.Block.Height = 0;
                     wipBlock.Block.Branch = _mainChain;
+                    wipBlockCumulativeWork = Math.Max(wipBlock.Block.Difficulty, 1.0);
                     _branchHeightCache.Set(_mainChain.ID, 0);
-                    _branchWorkCache.Set(_mainChain.ID, Math.Max(wipBlock.Block.Difficulty, 1.0));
+                    _branchWorkCache.Set(_mainChain.ID, wipBlockCumulativeWork);
 
                     #endregion
                 } else {
@@ -148,7 +150,7 @@ namespace BlockchainSQL.Processing {
 
                     // Work contributed by this block (minimum 1.0 so that when difficulty is 0, most-work degrades to longest-chain)
                     var blockWork = Math.Max(wipBlock.Block.Difficulty, 1.0);
-                    var wipBlockCumulativeWork = prevBlock.CumulativeWork + blockWork;
+                    wipBlockCumulativeWork = prevBlock.CumulativeWork + blockWork;
 
                     switch ((KnownBranches) prevBlock.Branch.ID) {
                         case KnownBranches.Invalid:
@@ -242,7 +244,7 @@ namespace BlockchainSQL.Processing {
                 }
                 blocksToSequence.RemoveFirst();
                 var newBlockPtr = new BlockPtr(wipBlock.Block);
-                newBlockPtr.CumulativeWork = _branchWorkCache[wipBlock.Block.Branch.ID];
+                newBlockPtr.CumulativeWork = wipBlockCumulativeWork;
                 _processedBlocks.Add(wipBlock.Block.Hash, newBlockPtr);
                 results.Add(wipBlock);
             }
@@ -439,8 +441,7 @@ namespace BlockchainSQL.Processing {
                 using (pipelineScope.PipelineBlocks.EnterReadScope()) {
                     var relevantPipelineBlocks = pipelineScope.PipelineBlocks.Values.Where(b => b.Block.Branch != null && b.Block.Branch.ID == branchID);
                     if (relevantPipelineBlocks.Any()) {
-                        // Approximate: use height as work proxy for pipeline blocks (each contributes at least 1 unit)
-                        return (double?)relevantPipelineBlocks.Max(b => b.Block.Height) + 1.0;
+                        return relevantPipelineBlocks.Sum(b => Math.Max(b.Block.Difficulty, 1.0));
                     }
                 }
             }
@@ -449,13 +450,9 @@ namespace BlockchainSQL.Processing {
 
         protected double? MaxBranchWorkFromDB(int branchID) {
             using (var scope = DAC.BeginDirtyReadScope()) {
-                // Sum of difficulty for all blocks in the branch chain gives cumulative work
-                // Use COALESCE to treat 0-difficulty blocks as contributing 1 unit of work each
-                var blockCount = DAC.ExecuteScalar<int?>("SELECT COUNT(*) FROM Block WHERE BranchID = {0}".FormatWith(branchID));
-                if (blockCount == null || blockCount == 0)
-                    return null;
-                var sumDifficulty = DAC.ExecuteScalar<double?>("SELECT SUM(CASE WHEN Difficulty > 0 THEN Difficulty ELSE 1 END) FROM Block WHERE BranchID = {0}".FormatWith(branchID));
-                return sumDifficulty;
+                // Sum of difficulty for all blocks in the branch gives cumulative work
+                // Treat 0-difficulty blocks as contributing 1 unit of work each
+                return DAC.ExecuteScalar<double?>("SELECT SUM(CASE WHEN Difficulty > 0 THEN Difficulty ELSE 1 END) FROM Block WHERE BranchID = {0}".FormatWith(branchID));
             }
         }
 
