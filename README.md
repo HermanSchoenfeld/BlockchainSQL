@@ -48,11 +48,11 @@ Sphere10 provides additional end-user documentation and resources:
 ### Prerequisites
 
 - Windows (Windows Forms UI components require Windows)
-- **.NET SDK 10.0**
-- An IDE that supports .NET 10 (optional)
+- **.NET SDK 11.0.100**
+- An IDE that supports .NET 11 (optional)
 - SQL Server (for the blockchain database)
 
-The active projects target .NET 10, using the SDK selected by `global.json`. The Windows application requires the .NET 10 Desktop Runtime, and the web explorer requires the ASP.NET Core 10 Runtime when publishing without a bundled runtime.
+The active projects target .NET 11, using the SDK selected by `global.json`. The Windows application requires the .NET 11 Desktop Runtime, and the web explorer requires the ASP.NET Core 11 Runtime when publishing without a bundled runtime.
 
 ### Framework source references
 
