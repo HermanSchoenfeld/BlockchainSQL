@@ -19,7 +19,7 @@ namespace BlockchainSQL.Processing {
         public PersistResult Persist(IEnumerable<WipBlock> processedBlocks, bool saveScriptData, bool enforceFK, CancellationToken cancellationToken) {
             var blockArr = processedBlocks as WipBlock[] ?? processedBlocks.ToArray();
             using (WipPipelineScope.Current?.PipelineBlocks.EnterWriteScope()) {
-                using (var scope = DAC.BeginScope()) {
+                using (var scope = DAC.EnterScope()) {
                     scope.BeginTransaction();                    
                     var bulkInsertResults = DAC.BatchInsertBlocks(blockArr.Select(i => i.Block), saveScriptData, enforceFK); // Cancellation token not passed to Wait since it can stuff up connnections
                     scope.Commit();

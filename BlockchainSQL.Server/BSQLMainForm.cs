@@ -13,6 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Sphere10.Framework.Application;
+using Sphere10.Framework.Application.UI;
 using BlockchainSQL.Processing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,27 +33,32 @@ namespace BlockchainSQL.Server {
 			//_databaseDiagnosticButton.Enabled = _uninstallServiceButton.Enabled;
 		}
 
-		private void _generateDatabaseButton_Click(object sender, EventArgs e) {
-			OpenForm<GenerateDatabaseForm>();
+		protected override Task<bool> ConfirmExitAsync() {
+			// The management window previously closed immediately; retain that policy with the current runner's shutdown lifecycle.
+			return Task.FromResult(true);
 		}
 
-		private void _blockFileScannerButton_Click(object sender, EventArgs e) {
-			OpenForm<BlockFileImporterForm>();
+		private async void _generateDatabaseButton_Click(object sender, EventArgs e) {
+			await OpenForm<GenerateDatabaseForm>();
+		}
+
+		private async void _blockFileScannerButton_Click(object sender, EventArgs e) {
+			await OpenForm<BlockFileImporterForm>();
 		}
 
 		private async void _installServiceButton_Click(object sender, EventArgs e) {
 			try {
-				var wizard = new InstallWizard();
+				using var wizard = new InstallWizard();
 				if (await wizard.Start(this) == WizardResult.Success)
-					DialogEx.Show(this, "BlockchainSQL Server Windows Service was installed", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					await DialogEx.ShowAsync(this, "BlockchainSQL Server Windows Service was installed", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
 		private async void _uninstallServiceButton_Click(object sender, EventArgs e) {
 			try {
-				var dirPicker = new FolderBrowserDialog();
+				using var dirPicker = new FolderBrowserDialog();
 				dirPicker.Description = "Select folder where BlockchainSQL Service is installed";
 				dirPicker.ShowNewFolderButton = false;
 				if (dirPicker.ShowDialog(this) == DialogResult.OK) {
@@ -60,61 +66,62 @@ namespace BlockchainSQL.Server {
 					using (LoadingCircle.EnterAnimationScope(this)) {
 						await ServiceManager.LaunchUninstallServiceProcess(dir);
 					}
-					DialogEx.Show(this, "BlockchainSQL Server Windows Service was uninstalled", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					await DialogEx.ShowAsync(this, "BlockchainSQL Server Windows Service was uninstalled", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 				}
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
-		private void _networkButton_Click(object sender, EventArgs e) {
-			OpenForm<NetworkBlockImporterForm>();
+		private async void _networkButton_Click(object sender, EventArgs e) {
+			await OpenForm<NetworkBlockImporterForm>();
 		}
 
-		private void _databaseDiagnosticButton_Click(object sender, EventArgs e) {
-			OpenForm<DiagnosticForm>();
+		private async void _databaseDiagnosticButton_Click(object sender, EventArgs e) {
+			await OpenForm<DiagnosticForm>();
 		}
 
-		private void _aboutMenuItem_Click(object sender, EventArgs e) {
+		private async void _aboutMenuItem_Click(object sender, EventArgs e) {
 			try {
-				this.ShowAboutBox();
+				await ShowAboutBox();
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
-		private void _productManualMenuItem_Click(object sender, EventArgs e) {
+		private async void _productManualMenuItem_Click(object sender, EventArgs e) {
 			try {
 				var launcher = Sphere10Framework.Instance.ServiceProvider.GetService<IWebsiteLauncher>();
 				launcher.LaunchWebsite("https://sphere10.com/products/blockchainsql/manual");
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
-		private void _hardwareManualMenuItem_Click(object sender, EventArgs e) {
+		private async void _hardwareManualMenuItem_Click(object sender, EventArgs e) {
 			try {
 				var launcher = Sphere10Framework.Instance.ServiceProvider.GetService<IWebsiteLauncher>();
 				launcher.LaunchWebsite("https://sphere10.com/products/blockchainsql/hardware-manual");
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
-		private void _aboutMenuItem_Click_1(object sender, EventArgs e) {
+		private async void _aboutMenuItem_Click_1(object sender, EventArgs e) {
 			try {
-				this.ShowAboutBox();
+				await ShowAboutBox();
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
-		private void OpenForm<TForm>() where TForm : Form, new() {
+		private async Task OpenForm<TForm>()
+			where TForm : Form, new() {
 			try {
-				var form = new TForm();
-				form.ShowDialog(this);
+				using var form = new TForm();
+				await form.ShowDialogAsync(this);
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 

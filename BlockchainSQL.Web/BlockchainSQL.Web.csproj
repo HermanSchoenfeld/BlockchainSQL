@@ -1,8 +1,6 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props')" />
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <TypeScriptToolsVersion>3.6</TypeScriptToolsVersion>
+    <TargetFramework>net10.0</TargetFramework>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	  <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 	  <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
@@ -96,8 +94,11 @@
     <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.SqlServer.Management.SqlParser" Version="170.9.0" />
-    <PackageReference Include="Sphere10.Framework.Web.AspNetCore" Version="3.0.3" />
+    <PackageReference Include="Microsoft.SqlServer.Management.SqlParser" />
+    <Sphere10Library Include="Sphere10.Framework.Web.AspNetCore" />
+    <Sphere10Library Include="Sphere10.Framework.Web.AspNetCore.MVC" />
+    <Sphere10Library Include="Sphere10.Framework.Web" />
+    <Sphere10Library Include="Sphere10.Framework.CryptoEx" />
   </ItemGroup>
   <ItemGroup>
     <_ContentIncludedByDefault Remove="wwwroot\Scripts\jquery-validate\jquery.validate.min.js" />
@@ -115,5 +116,4 @@
       <HintPath>..\..\3rdParty\AwesomeMvc.5.5\bin\Core\netstandard2.0\Omu.AwesomeMvc.dll</HintPath>
     </Reference>
   </ItemGroup>
-  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets')" />
 </Project>

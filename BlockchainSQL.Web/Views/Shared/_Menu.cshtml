@@ -1,4 +1,4 @@
-﻿@using Microsoft.Extensions.Options
+@using Microsoft.Extensions.Options
 @inject IOptions<SiteOptions> Options
 
 <nav class="navbar navbar-default navbar-header-full navbar-dark yamm navbar-static-top" role="navigation" id="header">
@@ -64,7 +64,7 @@
                         </li>
                     }
                 }
-                @Html.Partial("_SearchBar")
+                @await Html.PartialAsync("_SearchBar")
             </ul>
         </div><!-- navbar-collapse -->
     </div><!-- container -->

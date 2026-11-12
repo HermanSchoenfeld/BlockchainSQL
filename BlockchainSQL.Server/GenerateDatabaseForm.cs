@@ -29,6 +29,7 @@ namespace BlockchainSQL.Server {
             LoadFormSettings();
         }
 
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public DBReference? GeneratedDatabase { get; set; }
 
         #region Event Handlers
@@ -45,7 +46,7 @@ namespace BlockchainSQL.Server {
                     }
                 }
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
@@ -56,11 +57,11 @@ namespace BlockchainSQL.Server {
                     testResult = await TestConnection();
 				}
 				if (testResult.IsFailure)
-	                DialogEx.Show(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+	                await DialogEx.ShowAsync(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 else
-	                DialogEx.Show(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+	                await DialogEx.ShowAsync(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
@@ -95,7 +96,7 @@ namespace BlockchainSQL.Server {
                 var schemaGenerator = BlockchainDatabase.NewDatabaseManager(dbmsType);
                 if (await Task.Run(() => schemaGenerator.DatabaseExists(connectionString))) {
                     switch (
-                        QuestionDialog.Show(
+                        await QuestionDialog.ShowAsync(
                             this,
                             SystemIconType.Warning,
                             "Database Already Exists",
@@ -129,7 +130,7 @@ namespace BlockchainSQL.Server {
 
 
 
-                DialogEx.Show(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                await DialogEx.ShowAsync(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 return true;
             }

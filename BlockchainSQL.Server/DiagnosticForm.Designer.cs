@@ -80,6 +80,7 @@ namespace BlockchainSQL.Server {
 			this._serviceStatusControl.Location = new System.Drawing.Point(10, 22);
 			this._serviceStatusControl.Margin = new System.Windows.Forms.Padding(5, 3, 5, 3);
 			this._serviceStatusControl.Name = "_serviceStatusControl";
+			this._serviceStatusControl.ServiceName = ServiceManager.ServiceName;
 			this._serviceStatusControl.Size = new System.Drawing.Size(838, 27);
 			this._serviceStatusControl.Status = Sphere10.Framework.Windows.ServiceStatus.NotInstalled;
 			this._serviceStatusControl.TabIndex = 0;

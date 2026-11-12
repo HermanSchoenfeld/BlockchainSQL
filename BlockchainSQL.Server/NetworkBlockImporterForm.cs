@@ -66,9 +66,9 @@ namespace BlockchainSQL.Server {
 			using (_loadingCircle.BeginAnimationScope(this)) {
 				var testResult = await _dbConnectionBar.TestConnection();
 				if (testResult.IsFailure) {
-					DialogEx.Show(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					await DialogEx.ShowAsync(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				} else {
-					DialogEx.Show(this, "Success", "Database Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					await DialogEx.ShowAsync(this, "Success", "Database Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
 				}
 			}
 		}
@@ -110,13 +110,13 @@ namespace BlockchainSQL.Server {
 			}
 		}
 
-		protected override void OnClosing(CancelEventArgs e) {
+		protected override void OnFormClosing(FormClosingEventArgs e) {
 			if (_loadingCircle.Visible) {
 				e.Cancel = true;
 			} else {
 				GC.Collect();
 			}
-			base.OnClosing(e);
+			base.OnFormClosing(e);
 		}
 
 
@@ -128,7 +128,7 @@ namespace BlockchainSQL.Server {
 			try {
 				await TestDatabase();
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
@@ -153,7 +153,7 @@ namespace BlockchainSQL.Server {
 			} catch (Exception error) {
 				_logger.Exception(error);
 				_logger.Warning("Stopped scanning due to error");
-				// ExceptionDialog.Show(this, error);
+				// await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
@@ -161,11 +161,11 @@ namespace BlockchainSQL.Server {
 			try {
 				var result = await ValidateNode();
 				if (result.IsFailure)
-					DialogEx.Show(this, result.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					await DialogEx.ShowAsync(this, result.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				else
-					DialogEx.Show(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					await DialogEx.ShowAsync(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 

@@ -24,35 +24,36 @@ using Sphere10.Framework.Data;
 namespace BlockchainSQL.NUnit {
 
     [TestFixture]
-    public class CalculateRewardTests : BaseTestFixture {
+    [Parallelizable(ParallelScope.Children)]
+    public class CalculateRewardTests {
 
         [Test]
         public void Calculate_GenesisReward() {
-            Assert.AreEqual(50L * 100000000, BitcoinProtocolHelper.CalculateReward(0));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(0), Is.EqualTo(50L * 100000000));
         }
         [Test]
         public void Calculate_100thBlockRward()
         {
-            Assert.AreEqual(50L * 100000000, BitcoinProtocolHelper.CalculateReward(100));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(100), Is.EqualTo(50L * 100000000));
         }
 
         [Test]
         public void Calculate_BeforeSplit1()
         {
-            Assert.AreEqual(50L * 100000000, BitcoinProtocolHelper.CalculateReward(210000-1));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(210000-1), Is.EqualTo(50L * 100000000));
         }
 
 
         [Test]
         public void Calculate_Split1()
         {
-            Assert.AreEqual(25L * 100000000, BitcoinProtocolHelper.CalculateReward(210000));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(210000), Is.EqualTo(25L * 100000000));
         }
 
         [Test]
         public void CalculateAfterSplit1()
         {
-            Assert.AreEqual(25L * 100000000, BitcoinProtocolHelper.CalculateReward(210000+1));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(210000+1), Is.EqualTo(25L * 100000000));
         }
 
 
@@ -60,40 +61,40 @@ namespace BlockchainSQL.NUnit {
         [Test]
         public void Calculate_BeforeSplit2()
         {
-            Assert.AreEqual(25L * 100000000, BitcoinProtocolHelper.CalculateReward(420000 - 1));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(420000 - 1), Is.EqualTo(25L * 100000000));
         }
 
         [Test]
         public void Calculate_Split2()
         {
-            Assert.AreEqual(12.5 * 100000000, BitcoinProtocolHelper.CalculateReward(420000));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(420000), Is.EqualTo(12.5 * 100000000));
         }
 
 
         [Test]
         public void Calculate_AfterSplit2()
         {
-            Assert.AreEqual((long)(12.5 * 100000000), BitcoinProtocolHelper.CalculateReward(420000+1));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(420000+1), Is.EqualTo((long)(12.5 * 100000000)));
         }
 
 
         [Test]
         public void Calculate_BeforeSplit3()
         {
-            Assert.AreEqual(12.5 * 100000000, BitcoinProtocolHelper.CalculateReward(630000 - 1));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(630000 - 1), Is.EqualTo(12.5 * 100000000));
         }
 
         [Test]
         public void Calculate_Split3()
         {
-            Assert.AreEqual(6.25 * 100000000, BitcoinProtocolHelper.CalculateReward(630000));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(630000), Is.EqualTo(6.25 * 100000000));
         }
 
 
         [Test]
         public void Calculate_AfterSplit3()
         {
-            Assert.AreEqual(6.25 * 100000000, BitcoinProtocolHelper.CalculateReward(630000 + 1));
+            Assert.That(BitcoinProtocolHelper.CalculateReward(630000 + 1), Is.EqualTo(6.25 * 100000000));
         }
 
     }

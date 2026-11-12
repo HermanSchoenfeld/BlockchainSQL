@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using BlockchainSQL.Web.Models;
 using Microsoft.AspNetCore.Authentication;
 using Sphere10.Framework;
-using Sphere10.Framework.Web.AspNetCore;
+using Sphere10.Framework.Web.AspNetCore.MVC;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;

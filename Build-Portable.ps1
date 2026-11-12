@@ -1,8 +1,25 @@
-dotnet publish .\BlockchainSQL.Server\BlockchainSQL.Server.csproj -c Release /p:PublishProfile=BlockchainSQL.Server/Properties/PublishProfiles/portable.pubxml --output "Z:/Builds/BlockchainSQL/latest/portable"
+[CmdletBinding()]
+param(
+	[string]$OutputDirectory = (Join-Path $PSScriptRoot 'artifacts/portable'),
+	[bool]$UseSphere10FrameworkSource = $true,
+	[string]$Sphere10FrameworkVersion
+)
 
-dotnet publish .\BlockchainSQL.Web\BlockchainSQL.Web.csproj -c Release /p:PublishProfile=BlockchainSQL.Web/Properties/PublishProfiles/portable.pubxml --output "Z:/Builds/BlockchainSQL/latest/portable/web"
+$ErrorActionPreference = 'Stop'
+$publishDirectory = [IO.Path]::GetFullPath($OutputDirectory)
+$referenceArguments = @("-p:UseSphere10FrameworkSource=$($UseSphere10FrameworkSource.ToString().ToLowerInvariant())", '-p:BuildRevision=0')
+if ($Sphere10FrameworkVersion) {
+	$referenceArguments += "-p:Sphere10FrameworkVersion=$Sphere10FrameworkVersion"
+}
 
-# Delete .pdb and .json files from the specified directory
-$keepFiles = "appsettings.json", "web.config"
-#Get-ChildItem -Path "Z:/Builds/BlockchainSQL/latest/portable" -Include *.pdb, *.json, *.xml, *.config -Recurse | Where-Object { $_.Name -notin $keepFiles } | Remove-Item -Force
-Get-ChildItem -Path "Z:/Builds/BlockchainSQL/latest/portable" -Include *.pdb -Recurse | Where-Object { $_.Name -notin $keepFiles } | Remove-Item -Force
+& dotnet publish (Join-Path $PSScriptRoot 'BlockchainSQL.Server/BlockchainSQL.Server.csproj') -c Release -p:PublishProfile=portable --output $publishDirectory @referenceArguments
+if ($LASTEXITCODE -ne 0) {
+	throw 'BlockchainSQL.Server publish failed.'
+}
+
+& dotnet publish (Join-Path $PSScriptRoot 'BlockchainSQL.Web/BlockchainSQL.Web.csproj') -c Release -p:PublishProfile=portable --output (Join-Path $publishDirectory 'web') @referenceArguments
+if ($LASTEXITCODE -ne 0) {
+	throw 'BlockchainSQL.Web publish failed.'
+}
+
+Write-Output "Published BlockchainSQL Server and Web to $publishDirectory"

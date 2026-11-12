@@ -21,7 +21,7 @@ namespace BlockchainSQL.Processing {
             };
         }
         public void PostProcessAll() {
-            using (var scope = DAC.BeginScope()) {
+            using (var scope = DAC.EnterScope()) {
                 scope.BeginTransaction();
                 Tasks.ForEach(t => t.ExecuteAll());
                 scope.Commit();
@@ -29,7 +29,7 @@ namespace BlockchainSQL.Processing {
         }
 
         public void PostProcessPartial(PersistResult newPersistSet) {
-            using (var scope = DAC.BeginScope()) {
+            using (var scope = DAC.EnterScope()) {
                 scope.BeginTransaction();
                 Tasks.ForEach(t => t.ExecutePartial(newPersistSet));
                 scope.Commit();

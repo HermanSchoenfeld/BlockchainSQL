@@ -1,11 +1,11 @@
-﻿<header id="header-full-top" class="hidden-xs header-full">
+<header id="header-full-top" class="hidden-xs header-full">
     <div class="container-fluid">
         <div class="pull-left">
             <img src="/images/logos/web-logo-2.svg" height="50" width="300" class="pull-left">
         </div>
         <nav class="top-nav">
-            @* @Html.Partial("_SocialMedia") *@
-           @(User.Identity?.IsAuthenticated ?? false ? Html.Partial("_Logout", new LogoutForm()) : Html.Partial("_Login", new LoginForm()))
+            @* @await Html.PartialAsync("_SocialMedia") *@
+           @(User.Identity?.IsAuthenticated ?? false ? await Html.PartialAsync("_Logout", new LogoutForm()) : await Html.PartialAsync("_Login", new LoginForm()))
         </nav>
     </div> <!-- container -->
 </header> <!-- header-full -->

@@ -22,16 +22,11 @@ namespace BlockchainSQL.Processing {
             _dac = BizLogicScope.Current.CreateDAC();
             _dac.UseScopeOsmosis = false;
             _dac.DefaultIsolationLevel = IsolationLevel.ReadUncommitted;
-            _scope = _dac.BeginScope();            
+            _scope = _dac.EnterScope();
         }
 
         public override void Dispose() {            
             _scope.Dispose();
-        }
-
-        public override CachedItem Get(object key) {
-            var size = this.CurrentSize;
-            return base.Get(key);
         }
 
         protected override sealed long EstimateSize(Transaction value) {
@@ -39,7 +34,7 @@ namespace BlockchainSQL.Processing {
         }
 
         protected override sealed Transaction Fetch(byte[] key) {
-            using (SystemLog.Logger.LogDuration("TransactionCache::Fetch")) {
+            using (SystemLog.Logger.EnterLogDurationScope("TransactionCache::Fetch")) {
                 // Search the pipeline first (since sought after txn might not be persisted yet)
                 var pipelineScope = WipPipelineScope.Current;
                 if (pipelineScope != null) {

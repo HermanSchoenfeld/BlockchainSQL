@@ -70,7 +70,7 @@ namespace BlockchainSQL.Processing {
 							start = DateTime.Now;
 							var processed = await Task.Run(() => PreProcessor.PreProcess(blocks.BlocksRead, cancellationToken));
 							persistStartTime = DateTime.Now;
-							using (var scope = DAC.BeginScope()) {
+							using (var scope = DAC.EnterScope()) {
 								scope.BeginTransaction();
 								var persistResult = await Task.Run(() => Persistor.Persist(processed, Settings.Get<ServiceScannerSettings>().StoreScriptData, true, cancellationToken));
 								peristEndTime = DateTime.Now;

@@ -1,0 +1,13 @@
+<Project>
+	<PropertyGroup>
+		<LangVersion>latest</LangVersion>
+		<Nullable>annotations</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+		<BuildRevision Condition="'$(BuildRevision)' == ''">0</BuildRevision>
+		<UseSphere10FrameworkSource Condition="'$(UseSphere10FrameworkSource)' == '' and '$(SolutionName)' == 'BlockchainSQL.Packages'">false</UseSphere10FrameworkSource>
+		<UseSphere10FrameworkSource Condition="'$(UseSphere10FrameworkSource)' == ''">true</UseSphere10FrameworkSource>
+		<Sphere10FrameworkRoot Condition="'$(Sphere10FrameworkRoot)' == ''">$(MSBuildThisFileDirectory)../Framework</Sphere10FrameworkRoot>
+		<Sphere10FrameworkVersion Condition="'$(Sphere10FrameworkVersion)' == ''">3.1.3-private.20261108.1</Sphere10FrameworkVersion>
+	</PropertyGroup>
+</Project>

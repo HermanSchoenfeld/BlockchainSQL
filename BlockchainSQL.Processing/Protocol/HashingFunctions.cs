@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using Sphere10.Framework;
 
@@ -20,16 +19,15 @@ namespace BlockchainSQL.Processing.Domain {
 	/// Written as static methods for performance (heavy-duty use)
 	/// </remarks>
 	public static class HashingFunctions {
-        public static byte[] SHA256(IEnumerable<byte> source) {
-            var hasher =  new SHA256Managed();
-            var sourceArr = source as byte[] ?? source.ToArray();
-            return hasher.ComputeHash(sourceArr);
-        }
+		public static byte[] SHA256(IEnumerable<byte> source) {
+			var sourceArr = source as byte[] ?? source.ToArray();
+			return Hashers.Hash(CHF.SHA2_256, sourceArr);
+		}
 
-        public static byte[] RIPEMD160(IEnumerable<byte> source) {
-            var sourceArr = source as byte[] ?? source.ToArray();
-            return NBitcoin.Crypto.Hashes.RIPEMD160(sourceArr);            
-        }
+		public static byte[] RIPEMD160(IEnumerable<byte> source) {
+			var sourceArr = source as byte[] ?? source.ToArray();
+			return Hashers.Hash(CHF.RIPEMD_160, sourceArr);
+		}
 
         public static byte[] Hash160(byte[] source) {
             throw new NotImplementedException();

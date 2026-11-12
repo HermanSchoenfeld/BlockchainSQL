@@ -67,9 +67,6 @@ namespace BlockchainSQL.Server {
 		[STAThread]
 		private static void Main(string[] args) {
 			try {
-				// Ensure explicit loading of certain dlls for IoC init
-				var type = typeof(BlockchainSQL.DataAccess.NHibernate.ModuleConfiguration);
-			
 				using (new AttachToCommandPromptScope()) {
 					var userArgsResult = Arguments.TryParseArguments(args);
 					if (userArgsResult.IsFailure) {
@@ -128,6 +125,16 @@ namespace BlockchainSQL.Server {
 			}
 		}
 
+		private static Sphere10FrameworkBuilder BuildFramework() {
+			// Current Framework startup registers modules explicitly for every execution mode.
+			return Sphere10Framework.Instance
+				.Build()
+				.UseAssemblyInfo(typeof(Program).Assembly)
+				.AddModule<Sphere10.Framework.Application.ModuleConfiguration>()
+				.AddModule<Sphere10.Framework.CryptoEx.ModuleConfiguration>()
+				.AddModule<BlockchainSQL.DataAccess.NHibernate.ModuleConfiguration>()
+				.AddModule<ModuleConfiguration>();
+		}
 
 	}
 }

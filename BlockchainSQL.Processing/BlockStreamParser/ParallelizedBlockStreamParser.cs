@@ -106,7 +106,7 @@ namespace BlockchainSQL.Processing {
                         Persistor.CustomDAC = dac;
                         var persistBatchSize = (int) Tools.Memory.ConvertMemoryMetric(100, MemoryMetric.Megabyte, MemoryMetric.Byte);
                         var totalPersistedBytes = 0L;
-                        using (var scope = dac.BeginScope()) {
+                        using (var scope = dac.EnterScope()) {
                             while ((!processedQueue.HasFinishedProducing || processedQueue.Count > 0) && !cancellationToken.IsCancellationRequested) {
                                 if (processedQueue.CurrentSize < persistBatchSize && processedQueue.AvailableCapacity > 0.25 && !processedQueue.HasFinishedProducing) {
                                     // Let persist buffer accumulate for a decent commit
@@ -124,7 +124,7 @@ namespace BlockchainSQL.Processing {
                                     // Persist blocks
                                     var persistStartTime = DateTime.Now;
                                     DateTime persistEndTime;
-                                    using (var persistScope = Persistor.CustomDAC.BeginScope()) {
+                                    using (var persistScope = Persistor.CustomDAC.EnterScope()) {
                                         persistScope.BeginTransaction();
                                         var persistResult = Persistor.Persist(itemsToPersist, saveScriptData, false, cancellationToken);                                        
                                         

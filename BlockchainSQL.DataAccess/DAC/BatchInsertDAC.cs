@@ -22,7 +22,7 @@ using Sphere10.Framework.Data.Exceptions;
 namespace BlockchainSQL.DataAccess {
 	public partial class ApplicationDAC {
 		public virtual IEnumerable<BulkInsertResult> BatchInsertBlocks(IEnumerable<Block> blocks, bool saveScriptData, bool enforceFK) {
-			using (var scope = this.BeginScope()) {
+			using (var scope = this.EnterScope()) {
 				var blockTable = CreateBlockTable(this.GetMaxIDFast("Block", "ID"));
 				var blockArr = blocks as Block[] ?? blocks.ToArray();
 				foreach (var block in blockArr) {

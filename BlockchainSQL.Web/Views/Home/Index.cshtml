@@ -1,9 +1,9 @@
-﻿@using BlockchainSQL.Web.Code
+@using BlockchainSQL.Web.Code
 ee@using BlockchainSQL.Web.Code
 @{
     ViewBag.Title = "Home Page";
 }
-@Html.Partial("_Carousel")
+@await Html.PartialAsync("_Carousel")
 <section class="margin-bottom">
     <div class="container">
         <div class="row">
@@ -53,4 +53,4 @@ ee@using BlockchainSQL.Web.Code
         </div>
     </div>
 </section>
-@*@Html.Partial("_FooterWidgets")*@
+@*@await Html.PartialAsync("_FooterWidgets")*@

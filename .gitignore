@@ -196,3 +196,9 @@ project.lock.json
 
 # Releases
 Releases
+
+# Portable publish output
+/artifacts/
+# Generated native aliases of the root facts file
+/CLAUDE.md
+/GEMINI.md

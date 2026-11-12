@@ -8,6 +8,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Threading.Tasks;
 using Sphere10.Framework;
 using Sphere10.Framework.Application;
 using Sphere10.Framework.Data;
@@ -31,52 +32,54 @@ namespace BlockchainSQL.Server
             LoadFormSettings();
         }
 
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Connected { get; set; }
 
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public DBReference? GeneratedDatabase { get; set; }
 
         #region Event Handlers
 
-        private void _connectButton_Click(object sender, EventArgs e) {
+        private async void _connectButton_Click(object sender, EventArgs e) {
             try {
                 if (!Connected)
-                    Connect();
+                    await Connect();
                 else
                     Disconnect();
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
-        private void _disableIndexesButton_Click(object sender, EventArgs e) {
+        private async void _disableIndexesButton_Click(object sender, EventArgs e) {
             try {
                 throw new NotImplementedException();
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
-        private void _enableIndexesButton_Click(object sender, EventArgs e) {
+        private async void _enableIndexesButton_Click(object sender, EventArgs e) {
             try {
                 throw new NotImplementedException();
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
-        private void _shrinkDatabaseButton_Click(object sender, EventArgs e) {
+        private async void _shrinkDatabaseButton_Click(object sender, EventArgs e) {
             try {
                 throw new NotImplementedException();
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
-        private void _postProcessButton_Click(object sender, EventArgs e) {
+        private async void _postProcessButton_Click(object sender, EventArgs e) {
             try {
                 throw new NotImplementedException();
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
@@ -84,15 +87,15 @@ namespace BlockchainSQL.Server
             try {
                 //await _settingsControl.SaveTo(_dbConnectionBar.SelectedDBMSType, _dbConnectionBar.ConnectionString);
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
-        private void _logsButton_Click(object sender, EventArgs e) {
+        private async void _logsButton_Click(object sender, EventArgs e) {
             try {
                 
             } catch (Exception error) {
-                ExceptionDialog.Show(this, error);
+                await ExceptionDialog.ShowAsync(this, error);
             }
         }
 
@@ -101,7 +104,7 @@ namespace BlockchainSQL.Server
 
         #region Auxillary Methods
 
-        private async void Connect() {
+        private async Task Connect() {
             using (_loadingCircle.BeginAnimationScope(this)) {
                 var connectionResult = await _dbConnectionBar.TestConnection();
                 if (!connectionResult.IsSuccess)

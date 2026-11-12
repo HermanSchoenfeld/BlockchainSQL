@@ -1,4 +1,4 @@
-﻿@model BlockchainSQL.Web.Models.QueryPageModel
+@model BlockchainSQL.Web.Models.QueryPageModel
 
 @{
     ViewBag.Title = "SQL Query - BlockchainSQL.io";
@@ -14,10 +14,10 @@
         </div>
         <div class="tab-content no-padding width-full max-width-500">
             <div class="tab-pane active" id="query">
-                @Html.Partial("~/Views/Query/QueryPanel.cshtml", Model.QueryPanelModel)
+                @await Html.PartialAsync("~/Views/Query/QueryPanel.cshtml", Model.QueryPanelModel)
             </div>
             <div class="tab-pane" id="schema">
-                @Html.Partial("~/Views/Query/Schema.cshtml", Model.Schema)
+                @await Html.PartialAsync("~/Views/Query/Schema.cshtml", Model.Schema)
             </div>
         </div>
     </div>

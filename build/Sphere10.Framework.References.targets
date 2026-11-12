@@ -1,0 +1,19 @@
+<Project>
+	<ItemGroup Condition="'$(UseSphere10FrameworkSource)' == 'true'">
+		<_Sphere10SourceProject Include="@(Sphere10Library->'$(Sphere10FrameworkRoot)/src/%(Identity)/%(Identity).csproj')" />
+		<ProjectReference Include="@(_Sphere10SourceProject)" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(UseSphere10FrameworkSource)' == 'false'">
+		<PackageReference Include="@(Sphere10Library)" VersionOverride="[$(Sphere10FrameworkVersion)]" />
+	</ItemGroup>
+	<Target Name="ValidateSphere10FrameworkReferences" BeforeTargets="CollectPackageReferences;PrepareForBuild" Condition="'@(Sphere10Library)' != ''">
+		<Error Condition="'$(UseSphere10FrameworkSource)' != 'true' and '$(UseSphere10FrameworkSource)' != 'false'"
+			Text="UseSphere10FrameworkSource must be true (checkout) or false (NuGet packages)." />
+		<Error Condition="'$(UseSphere10FrameworkSource)' == 'true' and !Exists('$(Sphere10FrameworkRoot)/src/Sphere10.Framework/Sphere10.Framework.csproj')"
+			Text="Sphere10 source checkout not found at $(Sphere10FrameworkRoot). Set Sphere10FrameworkRoot or use UseSphere10FrameworkSource=false with a matching tested Sphere10FrameworkVersion." />
+		<Error Condition="'$(UseSphere10FrameworkSource)' == 'true' and !Exists('%(_Sphere10SourceProject.Identity)')"
+			Text="Required Sphere10 library project is missing: %(_Sphere10SourceProject.Identity)." />
+		<Error Condition="'$(UseSphere10FrameworkSource)' == 'false' and '$(Sphere10FrameworkVersion)' == ''"
+			Text="Package mode requires an exact tested Sphere10FrameworkVersion." />
+	</Target>
+</Project>

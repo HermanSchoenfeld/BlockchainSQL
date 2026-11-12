@@ -48,33 +48,75 @@ Sphere10 provides additional end-user documentation and resources:
 ### Prerequisites
 
 - Windows (Windows Forms UI components require Windows)
-- **.NET SDK 8.0+**
-- Visual Studio 2022+ (recommended)
+- **.NET SDK 10.0**
+- An IDE that supports .NET 10 (optional)
 - SQL Server (for the blockchain database)
 
-> **Note:** This repository includes projects targeting **.NET 8**. Install the .NET 8 SDK to build the full solution.
+The active projects target .NET 10, using the SDK selected by `global.json`. The Windows application requires the .NET 10 Desktop Runtime, and the web explorer requires the ASP.NET Core 10 Runtime when publishing without a bundled runtime.
 
-### Build (CLI)
+### Framework source references
 
-From the repository root:
+Source mode is the default. Place the matching Sphere10 Framework checkout beside this repository in `../Framework`, or set `Sphere10FrameworkRoot` to its location. Run from this repository's root:
 
-```bash
-# Restore dependencies
-dotnet restore
-
-# Debug build
-dotnet build -c Debug
-
-# Release build
-dotnet build -c Release
+```powershell
+dotnet build "BlockchainSQL All.sln" -c Release -p:BuildRevision=0
 ```
 
-### Build (Visual Studio)
+To use a different source checkout:
 
-1. Open the solution (`BlockchainSQL.sln`) in Visual Studio.
-2. Set `BlockchainSQL.Server` as the startup project.
-3. Build with **Build > Build Solution**.
-4. Run with **Debug > Start Without Debugging**.
+```powershell
+dotnet build "BlockchainSQL All.sln" -c Release -p:Sphere10FrameworkRoot=C:/Source/Framework -p:BuildRevision=0
+```
+
+### Framework packages
+
+`BlockchainSQL.Packages.sln` contains only the product projects and selects package mode. `Directory.Build.props` pins Framework to `3.1.3-private.20261108.1`. `NuGet.Config` uses the sibling `../nuget-private` feed and nuget.org. The feed must contain the complete pinned package set.
+
+```powershell
+dotnet build BlockchainSQL.Packages.sln -c Release -p:BuildRevision=0
+```
+
+For a direct project build, select package mode explicitly:
+
+```powershell
+dotnet build BlockchainSQL.Server/BlockchainSQL.Server.csproj -c Release -p:UseSphere10FrameworkSource=false -p:BuildRevision=0
+```
+
+Restore when switching reference modes. A missing checkout or package version produces an error instead of switching modes automatically. Third-party package versions are maintained in `Directory.Packages.props`.
+
+### Tests
+
+The NUnit project has offline tests for block rewards, hashing and protocol byte order. Run them without a database:
+
+```powershell
+dotnet test BlockchainSQL.NUnit/BlockchainSQL.NUnit.csproj -c Release -p:BuildRevision=0
+```
+
+Add `-p:UseSphere10FrameworkSource=false` to test against the pinned packages. SQL Server organizer tests are explicitly selected integration tests. They require `BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING` to contain a connection string for a test server with permission to create and drop databases. They create uniquely named databases and remove them after the fixture.
+
+```powershell
+dotnet test BlockchainSQL.NUnit/BlockchainSQL.NUnit.csproj -c Release -p:BuildRevision=0 --filter TestCategory=SQLServer
+```
+
+### Run and publish
+
+Open `BlockchainSQL All.sln` for source references, or `BlockchainSQL.Packages.sln` for packages, and select `BlockchainSQL.Server` as the startup project. The existing service installation and management operations require administrator privileges.
+
+```powershell
+dotnet run --project BlockchainSQL.Server/BlockchainSQL.Server.csproj -c Release -p:BuildRevision=0
+dotnet run --project BlockchainSQL.Web/BlockchainSQL.Web.csproj -c Release -p:BuildRevision=0
+```
+
+The server's install wizard configures the database, node, scanner and optional web explorer. Existing user settings retain their type identities. The web launch profile listens at `http://localhost:5000`.
+
+Publish the server and web application together:
+
+```powershell
+./Build-Portable.ps1
+./Build-Portable.ps1 -UseSphere10FrameworkSource $false
+```
+
+The default output is `artifacts/portable`, with the web application in its `web` subdirectory. Use `-OutputDirectory` to choose another destination. Keep the published runtime configuration, dependency manifests, libraries and static files together.
 
 ## Project Structure
 
@@ -130,6 +172,6 @@ This project is licensed under the **GNU GPL v3.0** (or later).
 
 **Author:** Herman Schoenfeld (<herman@sphere10.com>)
 
-**Website:** [https://sphere10.com/products/localnotion](https://sphere10.com/products/localnotion)
+**Website:** [BlockchainSQL](https://sphere10.com/products/blockchainsql)
 
 **Copyright:** © Herman Schoenfeld 2018 - Present. All rights reserved.

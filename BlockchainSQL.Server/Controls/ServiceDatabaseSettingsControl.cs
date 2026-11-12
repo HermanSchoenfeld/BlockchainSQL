@@ -12,6 +12,7 @@ using Sphere10.Framework;
 using Sphere10.Framework.Data;
 using Sphere10.Framework.Windows.Forms;
 using System;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -24,6 +25,7 @@ namespace BlockchainSQL.Server {
 			_databaseConnectionPanel.IgnoreDBMS = new[] { DBMSType.Sqlite, DBMSType.Firebird, DBMSType.FirebirdFile };
 		}
 
+		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public ServiceDatabaseSettings Model {
 			get => _model;
 			set {
@@ -78,7 +80,7 @@ namespace BlockchainSQL.Server {
 				var schemaGenerator = BlockchainDatabase.NewDatabaseManager(dbmsType);
 				if (await Task.Run(() => schemaGenerator.DatabaseExists(connectionString))) {
 					switch (
-						QuestionDialog.Show(
+						await QuestionDialog.ShowAsync(
 							this,
 							SystemIconType.Warning,
 							"Database Already Exists",
@@ -110,7 +112,7 @@ namespace BlockchainSQL.Server {
 				if (createDatabase)
 					await Task.Run(() => schemaGenerator.CreateApplicationDatabase(connectionString, dataPolicy, databaseName));
 
-				DialogEx.Show(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				await DialogEx.ShowAsync(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
 				return true;
 			}
@@ -125,7 +127,7 @@ namespace BlockchainSQL.Server {
 					await GenerateDatabase(DatabaseGenerationDataPolicy.PrimingData, dbmsType, connectionString, databaseName);
 				}
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
@@ -140,13 +142,13 @@ namespace BlockchainSQL.Server {
 					}
 
 					if (result.IsFailure)
-						DialogEx.Show(this,
+						await DialogEx.ShowAsync(this,
 							result.ErrorMessages.ToParagraphCase(),
 							"Connection Failed",
 							MessageBoxButtons.OK,
 							MessageBoxIcon.Error);
 					else {
-						DialogEx.Show(this,
+						await DialogEx.ShowAsync(this,
 							"Success",
 							"Connection Succeeded",
 							MessageBoxButtons.OK,
@@ -154,7 +156,7 @@ namespace BlockchainSQL.Server {
 					}
 				}
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 

@@ -27,6 +27,7 @@ namespace BlockchainSQL.Server.Controls {
 			InitializeComponent();
 		}
 
+		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public ServiceNodeSettings Model {
 			get => _model;
 			set {

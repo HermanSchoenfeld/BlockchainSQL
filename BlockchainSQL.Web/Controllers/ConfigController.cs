@@ -20,7 +20,7 @@ using Microsoft.Extensions.Options;
 using Sphere10.Framework;
 using Sphere10.Framework.Application;
 using Sphere10.Framework.Data;
-using Sphere10.Framework.Web.AspNetCore;
+using Sphere10.Framework.Web.AspNetCore.MVC;
 
 
 namespace BlockchainSQL.Web.Controllers {

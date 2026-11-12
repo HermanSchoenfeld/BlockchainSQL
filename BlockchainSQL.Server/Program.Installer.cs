@@ -19,6 +19,7 @@ using Sphere10.Framework;
 using Sphere10.Framework.Data;
 using Sphere10.Framework.Windows.Forms;
 using Sphere10.Framework.Application;
+using Sphere10.Framework.Application.UI;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BlockchainSQL.Server {
@@ -26,10 +27,9 @@ namespace BlockchainSQL.Server {
 
 
 		private static void RunAsInstallServiceCommand(CommandLineResults installCommand) {
-			Sphere10Framework.Instance.StartFramework(configure => 
-				configure.AddTransient<IUserInterfaceServices, ConsoleApplicationUserInterfaceServices>()/*,
-				Sphere10FrameworkOptions.EnableDrm | Sphere10FrameworkOptions.BackgroundLicenseVerify*/
-			);
+			BuildFramework()
+				.AddServices(services => services.AddTransient<IUserInterfaceServices, ConsoleApplicationUserInterfaceServices>())
+				.Start();
 			
 			var path = installCommand.GetSingleArgumentValue("path");
 			var start = installCommand.HasArgument("start");

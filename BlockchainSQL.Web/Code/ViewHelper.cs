@@ -10,7 +10,7 @@ using System.Data;
 using BlockchainSQL.DataObjects;
 using BlockchainSQL.Processing;
 using BlockchainSQL.Web.Models;
-using Sphere10.Framework.Web.AspNetCore.AnimateCss;
+using Sphere10.Framework.Web.AnimateCss;
 
 
 namespace BlockchainSQL.Web.Code {

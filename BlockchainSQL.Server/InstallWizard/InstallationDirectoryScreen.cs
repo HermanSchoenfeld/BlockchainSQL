@@ -73,7 +73,7 @@ namespace BlockchainSQL.Server {
 					if (files.Select(Path.GetFileName).Select(s => s.ToUpperInvariant()).Contains(exeFile)) {
 						result.AddError("Service already installed in '{0}'", path);
 					} else {
-						if (QuestionDialog.Show(this, SystemIconType.Question, "Path already exists", "Destination directory '{0}' contains files. If you continue this will delete them?".FormatWith(path), "Continue", "Cancel") == DialogExResult.Button2) {
+						if (await QuestionDialog.ShowAsync(this, SystemIconType.Question, "Path already exists", "Destination directory '{0}' contains files. If you continue this will delete them?".FormatWith(path), "Continue", "Cancel") == DialogExResult.Button2) {
 							result.AddError("Path '{0}' contains files", path);
 						}
 					}

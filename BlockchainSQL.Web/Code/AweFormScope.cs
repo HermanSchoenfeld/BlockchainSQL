@@ -9,7 +9,7 @@
 using System;
 using System.Text.Encodings.Web;
 using Sphere10.Framework;
-using Sphere10.Framework.Web.AspNetCore;
+using Sphere10.Framework.Web.AspNetCore.MVC;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Omu.AwesomeMvc;
@@ -21,7 +21,7 @@ namespace BlockchainSQL.Web {
 		public const string DefaultControllerName = "Form";
 
 		//private const string ErrorDivHtml = 
-		//    @"<div class=""alert alert-danger""><button type=""button"" class=""close"" data-dismiss=""alert"" aria-hidden=""true"">×</button>{0}</div>";
+		//    @"<div class=""alert alert-danger""><button type=""button"" class=""close"" data-dismiss=""alert"" aria-hidden=""true"">ï¿½</button>{0}</div>";
 
 		private const string ResultDivHtml = @"<div id=""{0}""></div>";
 

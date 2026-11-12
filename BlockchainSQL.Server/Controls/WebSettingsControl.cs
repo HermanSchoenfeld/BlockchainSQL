@@ -30,6 +30,7 @@ namespace BlockchainSQL.Server.Controls {
 			_blockchainDatabaseConnectionPanel.IgnoreDBMS = new[] { DBMSType.Sqlite, DBMSType.Firebird, DBMSType.FirebirdFile };
 		}
 
+		[Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public WebSettings Model {
 			get => _model;
 			set {
@@ -112,7 +113,7 @@ namespace BlockchainSQL.Server.Controls {
 				var schemaGenerator = WebDatabase.NewDatabaseGenerator(dbmsType);
 				if (await Task.Run(() => schemaGenerator.DatabaseExists(connectionString))) {
 					switch (
-						QuestionDialog.Show(
+						await QuestionDialog.ShowAsync(
 							this,
 							SystemIconType.Warning,
 							"Database Already Exists",
@@ -144,12 +145,12 @@ namespace BlockchainSQL.Server.Controls {
 				if (createDatabase)
 					await Task.Run(() => schemaGenerator.CreateApplicationDatabase(connectionString, dataPolicy, databaseName));
 
-				DialogEx.Show(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				await DialogEx.ShowAsync(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
 				return true;
 			}
 		}
-		private void _enableWebUICheckBox_CheckedChanged(object sender, EventArgs e) {
+		private async void _enableWebUICheckBox_CheckedChanged(object sender, EventArgs e) {
 			try {
 				_webDatabaseConnectionPanel.Enabled = 
 					_blockchainDatabaseConnectionPanel.Enabled = 
@@ -162,7 +163,7 @@ namespace BlockchainSQL.Server.Controls {
 												_testBlockchainDatabaseButton.Enabled =
 													_enableWebUICheckBox.Checked;
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
@@ -175,7 +176,7 @@ namespace BlockchainSQL.Server.Controls {
 					await GenerateWebDatabase(DatabaseGenerationDataPolicy.PrimingData, dbmsType, connectionString, databaseName);
 				}
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
@@ -186,11 +187,11 @@ namespace BlockchainSQL.Server.Controls {
 					testResult = await TestWebDatabaseConnection();
 				}
 				if (testResult.IsFailure)
-					DialogEx.Show(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					await DialogEx.ShowAsync(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				else
-					DialogEx.Show(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					await DialogEx.ShowAsync(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
@@ -201,20 +202,20 @@ namespace BlockchainSQL.Server.Controls {
 					testResult = await TestBlockchainDatabaseConnection();
 				}
 				if (testResult.IsFailure)
-					DialogEx.Show(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					await DialogEx.ShowAsync(this, testResult.ErrorMessages.ToParagraphCase(), "Connection Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				else
-					DialogEx.Show(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					await DialogEx.ShowAsync(this, "Success", "Connection Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
 
-		private void _splitContainer_SizeChanged(object sender, EventArgs e) {
+		private async void _splitContainer_SizeChanged(object sender, EventArgs e) {
 			try {
 				_splitContainer.SplitterDistance = _splitContainer.Width / 2;
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 

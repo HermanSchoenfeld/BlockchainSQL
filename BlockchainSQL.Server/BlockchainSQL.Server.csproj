@@ -1,35 +1,26 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net8.0-windows</TargetFramework>
+		<TargetFramework>net10.0-windows</TargetFramework>
 		<OutputType>WinExe</OutputType>
-		<SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-		<RestorePackages>true</RestorePackages>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 		<UseWindowsForms>true</UseWindowsForms>
 		<LangVersion>latest</LangVersion>
-		<!--<ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
-		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>-->
-	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-		<UseVSHostingProcess>false</UseVSHostingProcess>
 	</PropertyGroup>
 	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
 		<DebugType>none</DebugType>
-		<UseVSHostingProcess>false</UseVSHostingProcess>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Sphere10.Framework" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Application" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.CryptoEx" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Data" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Data.MSSQL" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Data.Sqlite" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Drawing" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Windows.Forms" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Windows.Forms.MSSQL" Version="3.0.3" />
-		<PackageReference Include="Sphere10.Framework.Windows.Forms.Sqlite" Version="3.0.3" />
-		<PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.0" />
+		<Sphere10Library Include="Sphere10.Framework" />
+		<Sphere10Library Include="Sphere10.Framework.Application" />
+		<Sphere10Library Include="Sphere10.Framework.CryptoEx" />
+		<Sphere10Library Include="Sphere10.Framework.Data" />
+		<Sphere10Library Include="Sphere10.Framework.Data.MSSQL" />
+		<Sphere10Library Include="Sphere10.Framework.Data.Sqlite" />
+		<Sphere10Library Include="Sphere10.Framework.Drawing" />
+		<Sphere10Library Include="Sphere10.Framework.Windows.Forms" />
+		<Sphere10Library Include="Sphere10.Framework.Windows.Forms.MSSQL" />
+		<Sphere10Library Include="Sphere10.Framework.Windows.Forms.Sqlite" />
+		<PackageReference Include="System.ServiceProcess.ServiceController" />
 	</ItemGroup>
 	<ItemGroup>
 	  <Compile Include="..\AssemblyInfo.cs" Link="Properties\AssemblyInfo.cs" />
@@ -85,5 +76,4 @@
 	  <Description>BlockchainSQL Server gives you the blockchain as an SQL database. Easily build your analytics and BI platform without ever worrying about protocols again.</Description>
 	  <PackageProjectUrl>https://blockchainsql.io</PackageProjectUrl>
 	</PropertyGroup>
-	<Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
 </Project>

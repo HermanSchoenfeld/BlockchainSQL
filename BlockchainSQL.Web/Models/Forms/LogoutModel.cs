@@ -6,7 +6,7 @@
 //
 // This notice must not be removed when duplicating this file or its contents, in whole or in part.
 
-using Sphere10.Framework.Web.AspNetCore;
+using Sphere10.Framework.Web.AspNetCore.MVC;
 
 namespace BlockchainSQL.Web.Models {
 	public class LogoutForm : AweFormModelBase {

@@ -24,7 +24,7 @@ namespace BlockchainSQL.NUnit {
         private int _genCount;
         public UnitTestScope(DBMSType dbmsType, string connectionString) {     
             _bizScope = new BizLogicScope(dbmsType, connectionString, new ConsoleLogger() { Options = LogOptions.StandardProfile});
-            _dacScope = _bizScope.DAC.BeginScope();
+            _dacScope = _bizScope.DAC.EnterScope();
             _dacScope.BeginTransaction();
             _genCount = 0;
             DAC = _bizScope.DAC;

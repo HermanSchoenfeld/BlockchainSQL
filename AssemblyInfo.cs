@@ -25,7 +25,7 @@ using Sphere10.Framework.Application;
 [assembly: AssemblyProductCode("6F7A705B-FC8C-4AD7-908E-503335F0F78C")]
 [assembly: AssemblyProductLink("https://sphere10.com/products/blockchainsql")]
 //[assembly: AssemblyProductPurchaseLink("https://sphere10.com/products/blockchainsql")]
-[assembly: AssemblyProductSecret("86161ec29378ab8685ced76027d51e488c0ac39c7ad7192371214a703e22c29f")]
+[assembly: AssemblyApplicationSecret("86161ec29378ab8685ced76027d51e488c0ac39c7ad7192371214a703e22c29f")]
 
 //#if DEBUG
 //[assembly: AssemblyProductDrmApi("http://localhost:5000/api/drm")]

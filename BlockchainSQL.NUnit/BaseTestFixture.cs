@@ -7,31 +7,27 @@
 // This notice must not be removed when duplicating this file or its contents, in whole or in part.
 
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Diagnostics;
+using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using BlockchainSQL.DataAccess;
+using BlockchainSQL.DataAccess.NHibernate;
 using BlockchainSQL.DataObjects;
-using BlockchainSQL.Processing;
 using NUnit.Framework;
-using Sphere10.Framework.Data;
 using Sphere10.Framework;
+using Sphere10.Framework.Application;
+using Sphere10.Framework.Data;
 
 namespace BlockchainSQL.NUnit
 {
 
-    [TestFixture]
-    public class BaseTestFixture {
-        private const string LocalServer = "localhost";
-        private const string Username = "sa";
-        private const string Password = "";
+    public abstract class BaseTestFixture {
         private readonly IDictionary<DBMSType, string> _connectionStrings;
+        private ISettingsProvider _previousSettings;
+        private string _settingsDirectory;
 
         public BaseTestFixture() {
             _connectionStrings = new Dictionary<DBMSType, string>();
@@ -39,6 +35,13 @@ namespace BlockchainSQL.NUnit
 
         [OneTimeSetUp]
         protected virtual void Setup() {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING")))
+                Assert.Ignore("Set BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING to a SQL Server connection with create/drop database permission.");
+
+            // BizLogicScope requires global settings, so isolate them from the workstation's configuration.
+            Tools.Exceptions.ExecuteIgnoringException(() => _previousSettings = GlobalSettings.Provider);
+            _settingsDirectory = Path.Combine(Path.GetTempPath(), "BlockchainSQL.Tests", Guid.NewGuid().ToString("N"));
+            GlobalSettings.Provider = new CachedSettingsProvider(new DirectoryFileSettingsProvider(_settingsDirectory));
             _connectionStrings.Add(DBMSType.SQLServer, CreateDatabase(DBMSType.SQLServer));            
         }
 
@@ -46,6 +49,12 @@ namespace BlockchainSQL.NUnit
         protected virtual void Teardown() {
             foreach (var item in _connectionStrings) {
                 Tools.Exceptions.ExecuteIgnoringException(() => DropDatabase(item.Key, item.Value));
+            }
+            if (_settingsDirectory != null) {
+                GlobalSettings.Provider = _previousSettings;
+                if (Directory.Exists(_settingsDirectory))
+                    Directory.Delete(_settingsDirectory, true);
+                _settingsDirectory = null;
             }
         }
 
@@ -68,19 +77,20 @@ namespace BlockchainSQL.NUnit
         }
 
         protected static void DropDatabase(DBMSType dbmsType, string connectionString) {
-            var dbCreator = BlockchainDatabase.NewDatabaseManager(dbmsType);
+            var dbCreator = NewDatabaseManager(dbmsType);
             Task.Run(() => dbCreator.DropDatabase(connectionString)).Wait();
         }
 
         private static string CreateMSSQLDatabase() {
-            var x = typeof(IDataGenerator);
+            // An explicit live-service run owns only the uniquely named database it creates.
+            var configuredConnection = Environment.GetEnvironmentVariable("BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING");
+            if (string.IsNullOrWhiteSpace(configuredConnection))
+                Assert.Ignore("Set BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING to a SQL Server connection with create/drop database permission.");
+
             var dbName = Guid.NewGuid().ToStrictAlphaString().ToUpperInvariant();
-            var connStringBuilder = new SqlConnectionStringBuilder();
-            connStringBuilder.DataSource = LocalServer;
-            connStringBuilder.UserID = Username;
-            connStringBuilder.Password = Password;
+            var connStringBuilder = new SqlConnectionStringBuilder(configuredConnection);
             connStringBuilder.InitialCatalog = dbName;
-            var dbCreator = BlockchainDatabase.NewDatabaseManager(DBMSType.SQLServer);
+            var dbCreator = NewDatabaseManager(DBMSType.SQLServer);
             Task.Run(() => dbCreator.CreateEmptyDatabase(connStringBuilder.ToString())).Wait();
             Task.Run(() => dbCreator.CreateApplicationDatabase(connStringBuilder.ToString(), DatabaseGenerationDataPolicy.PrimingData, dbName)).Wait();
             return connStringBuilder.ToString();
@@ -89,6 +99,15 @@ namespace BlockchainSQL.NUnit
 
         private static string CreateSqliteDatabase() {
             throw new NotImplementedException();
+        }
+
+        private static IDatabaseManager NewDatabaseManager(DBMSType dbmsType) {
+            // These persistence fixtures exercise the existing managers without process-wide application settings.
+            return dbmsType switch {
+                DBMSType.SQLServer => new BlockchainSQLDatabaseManagerMSSQL(),
+                DBMSType.Sqlite => new BlockchainSQLDatabaseManagerSqlite(),
+                _ => throw new NotSupportedException(dbmsType.ToString())
+            };
         }
 
         protected virtual void AssertBlockchain(ApplicationDAC dac, params string[] blockHashes) {
@@ -103,9 +122,9 @@ namespace BlockchainSQL.NUnit
                     whereClause: "BranchID = {0} AND Height >= {1} AND Height <= {2}".FormatWith(branchID, fromBlockHeight, toBlockHeight),
                     orderByClause: "Height ASC"
                 ).Rows.Cast<DataRow>().ToArray();
-            Assert.AreEqual(blocks.Length, blockHashes.Length);
+            Assert.That(blocks.Length, Is.EqualTo(blockHashes.Length));
             for (var i = 0; i < blocks.Length; i++)
-                Assert.AreEqual( TestHelper.ToHashBytes(blockHashes[i]), blocks[i].Get<byte[]>("Hash"));
+                Assert.That(blocks[i].Get<byte[]>("Hash"), Is.EqualTo(TestHelper.ToHashBytes(blockHashes[i])));
         }
     }
 }

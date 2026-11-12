@@ -24,18 +24,21 @@ using Sphere10.Framework.Data;
 namespace BlockchainSQL.NUnit {
 
     [TestFixture]
+    [Explicit("Requires BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING and permission to create/drop temporary databases.")]
+    [Category("SQLServer")]
+    [NonParallelizable]
     public class BlockchainOrganizerTests : BaseTestFixture {
 
-        protected object[] DBMS = {
+        protected static readonly object[] DBMS = {
             new object[] {DBMSType.SQLServer},
         };
 
-        protected object[] DBMS_BulkLoadOptimized = {
+        protected static readonly object[] DBMS_BulkLoadOptimized = {
             new object[] {DBMSType.SQLServer, false},
             new object[] {DBMSType.SQLServer, true},
         };
 
-        protected object[] DBMS_BatchSize_BulkLoadOptimized = {
+        protected static readonly object[] DBMS_BatchSize_BulkLoadOptimized = {
             new object[] {DBMSType.SQLServer, 1, false},
             new object[] {DBMSType.SQLServer, 2, false},
             new object[] {DBMSType.SQLServer, 4, false},
@@ -65,7 +68,7 @@ namespace BlockchainSQL.NUnit {
                     var blockSet = partition.ToArray();
                     var organizer = new OptimizedBlockOrganizer(bulkLoadOptimized);
                     var persistSet = organizer.Organize(blockSet);
-                    Assert.AreEqual(blockSet.Length, persistSet.Length);
+                    Assert.That(persistSet.Length, Is.EqualTo(blockSet.Length));
                     scope.DAC.BatchInsertBlocks(persistSet.Select(x => x.Block), true, true);
                 }
 
@@ -126,7 +129,7 @@ namespace BlockchainSQL.NUnit {
                 foreach (var partition in blocks.Partition(processBatchSize)) {
                     var blockSet = partition.ToArray();
                     var persistSet = organizer.Organize(blockSet);
-                    Assert.AreEqual(blockSet.Length, persistSet.Length);
+                    Assert.That(persistSet.Length, Is.EqualTo(blockSet.Length));
                     dac.BatchInsertBlocks(persistSet.Select(x => x.Block), true, true);
                 }
                 AssertBlockchain(dac, "0a", "1", "2", "3", "4", "5", "6", "7");
@@ -196,7 +199,7 @@ namespace BlockchainSQL.NUnit {
                 Action<WipBlock> saveBlock = block => {
                     var organizer = new OptimizedBlockOrganizer(bulkLoadOptimized);
                     var persistSet = organizer.Organize(new[] {block});
-                    Assert.AreEqual(1, persistSet.Length);
+                    Assert.That(persistSet.Length, Is.EqualTo(1));
                     dac.BatchInsertBlocks(persistSet.Select(x => x.Block), true, true);
                 };
 
@@ -273,7 +276,7 @@ namespace BlockchainSQL.NUnit {
                 var organizer = new OptimizedBlockOrganizer(bulkLoadOptimized);
                 Action<WipBlock> saveBlock = block => {                    
                     var persistSet = organizer.Organize(new[] { block });
-                    Assert.AreEqual(1, persistSet.Length);
+                    Assert.That(persistSet.Length, Is.EqualTo(1));
                     dac.BatchInsertBlocks(persistSet.Select(x => x.Block), true, true);
                 };
 
@@ -340,12 +343,12 @@ namespace BlockchainSQL.NUnit {
                 var organizer = new OptimizedBlockOrganizer(false);
 
                 var organizedBlocks = organizer.Organize(blocks, out unprocessedBlocks);
-                Assert.AreEqual(organizedBlocks.Length, 2);
-                Assert.AreEqual(organizedBlocks[0].Block.Hash, TestHelper.ToHashBytes("0a"));
-                Assert.AreEqual(organizedBlocks[1].Block.Hash, TestHelper.ToHashBytes("1"));
+                Assert.That(organizedBlocks.Length, Is.EqualTo(2));
+                Assert.That(organizedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("0a")));
+                Assert.That(organizedBlocks[1].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("1")));
 
-                Assert.AreEqual(unprocessedBlocks.Length, 1);
-                Assert.AreEqual(unprocessedBlocks[0].Block.Hash, TestHelper.ToHashBytes("4"));
+                Assert.That(unprocessedBlocks.Length, Is.EqualTo(1));
+                Assert.That(unprocessedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("4")));
             }
         }
 
@@ -364,13 +367,13 @@ namespace BlockchainSQL.NUnit {
                 var organizer = new OptimizedBlockOrganizer(false);
 
                 var organizedBlocks = organizer.Organize(blocks, out unprocessedBlocks);
-                Assert.AreEqual(organizedBlocks.Length, 3);
-                Assert.AreEqual(organizedBlocks[0].Block.Hash, TestHelper.ToHashBytes("0a"));
-                Assert.AreEqual(organizedBlocks[1].Block.Hash, TestHelper.ToHashBytes("1"));
-                Assert.AreEqual(organizedBlocks[2].Block.Hash, TestHelper.ToHashBytes("2"));
+                Assert.That(organizedBlocks.Length, Is.EqualTo(3));
+                Assert.That(organizedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("0a")));
+                Assert.That(organizedBlocks[1].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("1")));
+                Assert.That(organizedBlocks[2].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("2")));
 
-                Assert.AreEqual(unprocessedBlocks.Length, 1);
-                Assert.AreEqual(unprocessedBlocks[0].Block.Hash, TestHelper.ToHashBytes("4"));
+                Assert.That(unprocessedBlocks.Length, Is.EqualTo(1));
+                Assert.That(unprocessedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("4")));
             }
         }
 
@@ -390,13 +393,13 @@ namespace BlockchainSQL.NUnit {
                 var organizer = new OptimizedBlockOrganizer(false);
 
                 var organizedBlocks = organizer.Organize(blocks, out unprocessedBlocks);
-                Assert.AreEqual(organizedBlocks.Length, 3);
-                Assert.AreEqual(organizedBlocks[0].Block.Hash, TestHelper.ToHashBytes("0a"));
-                Assert.AreEqual(organizedBlocks[1].Block.Hash, TestHelper.ToHashBytes("1"));
-                Assert.AreEqual(organizedBlocks[2].Block.Hash, TestHelper.ToHashBytes("2"));
+                Assert.That(organizedBlocks.Length, Is.EqualTo(3));
+                Assert.That(organizedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("0a")));
+                Assert.That(organizedBlocks[1].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("1")));
+                Assert.That(organizedBlocks[2].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("2")));
 
-                Assert.AreEqual(unprocessedBlocks.Length, 1);
-                Assert.AreEqual(unprocessedBlocks[0].Block.Hash, TestHelper.ToHashBytes("4"));
+                Assert.That(unprocessedBlocks.Length, Is.EqualTo(1));
+                Assert.That(unprocessedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("4")));
             }
         }
 
@@ -415,13 +418,13 @@ namespace BlockchainSQL.NUnit {
                 var organizer = new OptimizedBlockOrganizer(false);
 
                 var organizedBlocks = organizer.Organize(blocks, out unprocessedBlocks);
-                Assert.AreEqual(organizedBlocks.Length, 3);
-                Assert.AreEqual(organizedBlocks[0].Block.Hash, TestHelper.ToHashBytes("0a"));
-                Assert.AreEqual(organizedBlocks[1].Block.Hash, TestHelper.ToHashBytes("1"));
-                Assert.AreEqual(organizedBlocks[2].Block.Hash, TestHelper.ToHashBytes("2"));
+                Assert.That(organizedBlocks.Length, Is.EqualTo(3));
+                Assert.That(organizedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("0a")));
+                Assert.That(organizedBlocks[1].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("1")));
+                Assert.That(organizedBlocks[2].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("2")));
 
-                Assert.AreEqual(unprocessedBlocks.Length, 1);
-                Assert.AreEqual(unprocessedBlocks[0].Block.Hash, TestHelper.ToHashBytes("4"));
+                Assert.That(unprocessedBlocks.Length, Is.EqualTo(1));
+                Assert.That(unprocessedBlocks[0].Block.Hash, Is.EqualTo(TestHelper.ToHashBytes("4")));
             }
         }
 

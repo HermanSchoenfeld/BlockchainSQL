@@ -11,44 +11,37 @@
 // This file may need updated according to the specific scenario of the application being upgraded.
 // For more information on ASP.NET Core hosting, see https://docs.microsoft.com/aspnet/core/fundamentals/host/web-host
 
+using System;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
 using Sphere10.Framework;
 using Sphere10.Framework.Application;
-using System;
-using System.IO;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
 
 namespace BlockchainSQL.Web {
 	public class Program {
 		
-		public static Task Main(string[] args) {
-			var configBuilder = new ConfigurationBuilder().AddCommandLine(args).Build();
-			return Host
-				.CreateDefaultBuilder(args)
-				.ConfigureWebHostDefaults(webBuilder => {
-					webBuilder.UseStartup<Startup>();
-					Sphere10Framework.Instance.Initialized += () => {
-						SystemLog.RegisterLogger(Sphere10Framework.Instance.CreateApplicationLogger("web.log", visibleToAllUsers:true));SystemLog.Info("Web Server Started");
-					};
-					
-				})
-				.UseSphere10Framework()
-				.Build()
-				.StartSphere10Framework()
-				.RunAsync();
+		public static async Task Main(string[] args) {
+			Sphere10Framework.Instance.Initialized += () => {
+				SystemLog.RegisterLogger(Sphere10Framework.Instance.CreateApplicationLogger("web.log", visibleToAllUsers: true));
+				SystemLog.Info("Web Server Started");
+			};
+			using var host = CreateHostBuilder(args).Build();
+			host.StartSphere10Framework();
+			await host.RunAsync();
 			SystemLog.Info("Web Server Ended");
-			//Sphere10Framework.Instance.StartFramework();
-			//SystemLog.RegisterLogger(Sphere10Framework.Instance.CreateApplicationLogger("web.log", visibleToAllUsers:true));
-			//SystemLog.Info("Web Server Started");
-			//CreateHostBuilder(args).Build().Run();
-			//SystemLog.Info("Web Server Ended");
 		}
 
-		public static IHostBuilder CreateHostBuilder(string[] args) =>
-			Host
-			.CreateDefaultBuilder(args)
-			.ConfigureWebHostDefaults(webBuilder =>	webBuilder.UseStartup<Startup>());
+		public static IHostBuilder CreateHostBuilder(string[] args) {
+			return Host
+				.CreateDefaultBuilder(args)
+				.ConfigureWebHostDefaults(webBuilder => webBuilder.UseStartup<Startup>())
+				.UseSphere10Framework(framework => framework
+					.AddModule<Sphere10.Framework.Application.ModuleConfiguration>()
+					.AddModule<Sphere10.Framework.CryptoEx.ModuleConfiguration>()
+					.AddModule<BlockchainSQL.DataAccess.NHibernate.ModuleConfiguration>()
+					.AddModule<Sphere10.Framework.Web.AspNetCore.ModuleConfiguration>()
+				);
+		}
 	}
 }

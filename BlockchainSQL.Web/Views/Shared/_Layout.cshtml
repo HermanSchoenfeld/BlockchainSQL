@@ -1,7 +1,7 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    @Html.Partial("_Analytics")
+    @await Html.PartialAsync("_Analytics")
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -36,17 +36,17 @@
 <body>
 <div id="sb-site">
     <div class="boxed">
-        @Html.Partial("_Header")
-        @Html.Partial("_Menu")
+        @await Html.PartialAsync("_Header")
+        @await Html.PartialAsync("_Menu")
         @if (ViewData.ContainsKey("PageMessages")) {
-            @Html.Partial("_PageMessages", (IEnumerable<PageMessage>)ViewBag.PageMessages)
+            @await Html.PartialAsync("_PageMessages", (IEnumerable<PageMessage>)ViewBag.PageMessages)
         }
         @RenderBody()
-        @Html.Partial("_Footer")
+        @await Html.PartialAsync("_Footer")
     </div> <!-- boxed -->
 </div> <!-- sb-site -->
-@Html.Partial("_SlideBarRight")
-@Html.Partial("_BackTopButton")
+@await Html.PartialAsync("_SlideBarRight")
+@await Html.PartialAsync("_BackTopButton")
 
 <script src="@Url.Content("~/js/site/vendors.js")"></script>
 <script src="@Url.Content("~/js/site/app.js")" type="text/javascript"></script>

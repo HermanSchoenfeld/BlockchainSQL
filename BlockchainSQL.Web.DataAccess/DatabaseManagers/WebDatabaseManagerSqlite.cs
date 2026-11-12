@@ -12,7 +12,6 @@ using NHibernate;
 using NHibernate.Cfg;
 using Sphere10.Framework;
 using Sphere10.Framework.Data;
-using Sphere10.Framework.Data.Sqlite;
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;

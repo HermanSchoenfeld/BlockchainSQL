@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewBag.Title = "Configuration";
 }
 <header class="main-header">
@@ -14,7 +14,7 @@
                 <div class="panel panel-primary">
                     <div class="panel-heading">Database Configuration</div>
                     <div class="panel-body">
-                        @Html.Partial("~/Views/Config/ConfigureDatabases.cshtml", new ConfigureDatabaseFormInput())
+                        @await Html.PartialAsync("~/Views/Config/ConfigureDatabases.cshtml", new ConfigureDatabaseFormInput())
                     </div>
                 </div>
             </div>

@@ -61,9 +61,9 @@ namespace BlockchainSQL.Server {
 			using (_loadingCircle.BeginAnimationScope(this)) {
 				var testResult = await _dbConnectionBar.TestConnection();
 				if (testResult.IsFailure) {
-					DialogEx.Show(SystemIconType.Information, "Connection Failed", testResult.ErrorMessages.ToParagraphCase(), "OK");
+					await DialogEx.ShowAsync(SystemIconType.Information, "Connection Failed", testResult.ErrorMessages.ToParagraphCase(), "OK");
 				} else {
-					DialogEx.Show(this, "Success", "Database Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					await DialogEx.ShowAsync(this, "Success", "Database Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
 				}
 			}
 		}
@@ -125,14 +125,14 @@ namespace BlockchainSQL.Server {
 			}
 		}
 
-		protected override void OnClosing(CancelEventArgs e) {
+		protected override void OnFormClosing(FormClosingEventArgs e) {
 			if (_loadingCircle.Visible) {
 				e.Cancel = true;
 			} else {
 				GC.Collect();
 			}
 
-			base.OnClosing(e);
+			base.OnFormClosing(e);
 		}
 
 		#endregion
@@ -143,7 +143,7 @@ namespace BlockchainSQL.Server {
 			try {
 				await TestDatabase();
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 
@@ -153,15 +153,15 @@ namespace BlockchainSQL.Server {
 				arg2.ValidationResult = result.IsSuccess;
 				arg2.ValidationMessage = result.GetMessages().ToParagraphCase();
 			} catch (Exception error) {
-				ExceptionDialog.Show(error);
+				await ExceptionDialog.ShowAsync(error);
 			}
 		}
 
-		private void _blkDataPathControl_PathChanged() {
+		private async void _blkDataPathControl_PathChanged() {
 			try {
 				_BLKDataFolderValidator.RunValidation();
 			} catch (Exception error) {
-				ExceptionDialog.Show(error);
+				await ExceptionDialog.ShowAsync(error);
 			}
 		}
 
@@ -185,7 +185,7 @@ namespace BlockchainSQL.Server {
 					_cancellationTokenSource = new CancellationTokenSource();
 				}
 			} catch (Exception error) {
-				ExceptionDialog.Show(this, error);
+				await ExceptionDialog.ShowAsync(this, error);
 			}
 		}
 

@@ -24,19 +24,26 @@ namespace BlockchainSQL.Server {
 	public static partial class Program {
 
 		public static void RunAsGUI() {
-			Application.EnableVisualStyles();
-			Application.SetCompatibleTextRenderingDefault(false);
+			System.Windows.Forms.Application.EnableVisualStyles();
+			System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
 			AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
-			Application.ThreadException += (s, e) =>
-				Tools.Exceptions.ExecuteIgnoringException(() => ExceptionDialog.Show("Error", e.Exception));
+			System.Windows.Forms.Application.ThreadException += async (s, e) => {
+				await Tools.Exceptions.ExecuteCapturingExceptionAsync(() => ExceptionDialog.ShowAsync(null, "Error", e.Exception));
+			};
 			SystemLog.RegisterLogger(new ConsoleLogger());
-			Sphere10Framework.Instance.StartWinFormsApplication<BSQLMainForm>(/*options:Sphere10FrameworkOptions.EnableDrm | Sphere10FrameworkOptions.BackgroundLicenseVerify*/);
+			BuildFramework()
+				.AddModule<Sphere10.Framework.Windows.Forms.ModuleConfiguration>()
+				.AddModule<Sphere10.Framework.Windows.Forms.MSSQL.ModuleConfiguration>()
+				.AddModule<Sphere10.Framework.Windows.Forms.Sqlite.ModuleConfiguration>()
+				.UseMainForm<BSQLMainForm>()
+				.StartWinFormsApplication();
 		}
 
 		static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e) {
 			try {
 				if (e.ExceptionObject is Exception exception) {
-					ExceptionDialog.Show("Unexpected error", exception);
+					// A terminating process callback is synchronous and cannot await a managed dialog.
+					MessageBox.Show(exception.ToDisplayString(), "Unexpected error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 				} else MessageBox.Show("No information available", "Unexpected Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 			} catch {
 			}

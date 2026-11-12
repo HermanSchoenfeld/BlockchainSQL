@@ -15,14 +15,15 @@ using System.Threading.Tasks;
 
 namespace BlockchainSQL.Server;
 
-public class InstallWizard : WizardBase<InstallWizardModel> {
+public class InstallWizard : WinFormsWizardBase<InstallWizardModel> {
 
 	public InstallWizard()
 		: base("Install BlockchainSQL Server Service", InstallWizardModel.Default, "Install") {
 	}
 
-	public async Task Validate() {
+	protected override Task<Result> Validate() {
 		// Rely on screen validations
+		return Task.FromResult(Result.Default);
 	}
 
 	protected override async Task<Result> Finish() {
@@ -39,7 +40,7 @@ public class InstallWizard : WizardBase<InstallWizardModel> {
 		return Result.Success;
 	}
 
-	protected override IEnumerable<WizardScreen<InstallWizardModel>> ConstructScreens() {
+	protected override IEnumerable<WinFormsWizardScreen<InstallWizardModel>> ConstructScreens() {
 		yield return new InstallationDirectoryScreen();
 		yield return new ServiceDatabaseSettingsScreen();
 		yield return new ServiceNodeSettingsScreen();
