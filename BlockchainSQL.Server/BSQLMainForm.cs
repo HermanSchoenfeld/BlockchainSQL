@@ -92,7 +92,7 @@ namespace BlockchainSQL.Server {
 		private async void _productManualMenuItem_Click(object sender, EventArgs e) {
 			try {
 				var launcher = Sphere10Framework.Instance.ServiceProvider.GetService<IWebsiteLauncher>();
-				launcher.LaunchWebsite("https://sphere10.com/products/blockchainsql/manual");
+				await launcher.LaunchWebsiteAsync("https://sphere10.com/products/blockchainsql/manual");
 			} catch (Exception error) {
 				await ExceptionDialog.ShowAsync(this, error);
 			}
@@ -101,7 +101,7 @@ namespace BlockchainSQL.Server {
 		private async void _hardwareManualMenuItem_Click(object sender, EventArgs e) {
 			try {
 				var launcher = Sphere10Framework.Instance.ServiceProvider.GetService<IWebsiteLauncher>();
-				launcher.LaunchWebsite("https://sphere10.com/products/blockchainsql/hardware-manual");
+				await launcher.LaunchWebsiteAsync("https://sphere10.com/products/blockchainsql/hardware-manual");
 			} catch (Exception error) {
 				await ExceptionDialog.ShowAsync(this, error);
 			}
