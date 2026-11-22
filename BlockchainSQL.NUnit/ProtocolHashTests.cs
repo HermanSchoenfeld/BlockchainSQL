@@ -12,6 +12,7 @@ using System.Text;
 using BlockchainSQL.Processing;
 using BlockchainSQL.Processing.Domain;
 using NUnit.Framework;
+using Sphere10.Framework;
 
 namespace BlockchainSQL.NUnit;
 
@@ -32,26 +33,26 @@ public class ProtocolHashTests {
 	[TestCase("abc", "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD")]
 	public void SHA256MatchesKnownVectors(string input, string expectedHash) {
 		var bytes = Encoding.ASCII.GetBytes(input);
-		Assert.That(HashingFunctions.SHA256(bytes), Is.EqualTo(Convert.FromHexString(expectedHash)));
+		Assert.That(HashingFunctions.SHA256(bytes), Is.EqualTo(expectedHash.ToHexByteArray()));
 	}
 
 	[TestCase("", "9C1185A5C5E9FC54612808977EE8F548B2258D31")]
 	[TestCase("abc", "8EB208F7E05D987A9B044A8E98C6B087F15A0BFC")]
 	public void RIPEMD160MatchesKnownVectors(string input, string expectedHash) {
 		var bytes = Encoding.ASCII.GetBytes(input);
-		Assert.That(HashingFunctions.RIPEMD160(bytes), Is.EqualTo(Convert.FromHexString(expectedHash)));
+		Assert.That(HashingFunctions.RIPEMD160(bytes), Is.EqualTo(expectedHash.ToHexByteArray()));
 	}
 
 	[Test]
 	public void HashFunctionsAcceptEnumerableInput() {
 		var input = Encoding.ASCII.GetBytes("abc").Where(_ => true);
-		Assert.That(HashingFunctions.SHA256(input), Is.EqualTo(Convert.FromHexString("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD")));
-		Assert.That(HashingFunctions.RIPEMD160(input), Is.EqualTo(Convert.FromHexString("8EB208F7E05D987A9B044A8E98C6B087F15A0BFC")));
+		Assert.That(HashingFunctions.SHA256(input), Is.EqualTo("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD".ToHexByteArray()));
+		Assert.That(HashingFunctions.RIPEMD160(input), Is.EqualTo("8EB208F7E05D987A9B044A8E98C6B087F15A0BFC".ToHexByteArray()));
 	}
 
 	[Test]
 	public void GenesisHeaderHashPreservesDatabaseByteOrder() {
-		var header = Convert.FromHexString(GenesisHeader);
+		var header = GenesisHeader.ToHexByteArray();
 		Assert.That(header, Has.Length.EqualTo(80));
 		Assert.That(HashingFunctions.ComputeBlockHeaderHash(header), Is.EqualTo(BitcoinProtocolHelper.GenesisHash));
 		Assert.That(HashingFunctions.BlockHeaderHashString(header), Is.EqualTo(BitcoinProtocolHelper.GenesisHashString));
@@ -59,7 +60,7 @@ public class ProtocolHashTests {
 
 	[Test]
 	public void GenesisHeaderFieldsMatchRawHeaderHash() {
-		var header = Convert.FromHexString(GenesisHeader);
+		var header = GenesisHeader.ToHexByteArray();
 		var hash = HashingFunctions.ComputeBlockHeaderHash(1, new byte[32], header.Skip(36).Take(32).ToArray(), 1231006505, 0x1D00FFFF, 2083236893);
 		Assert.That(hash, Is.EqualTo(BitcoinProtocolHelper.GenesisHash));
 	}
@@ -67,12 +68,12 @@ public class ProtocolHashTests {
 	[Test]
 	public void TransactionHashPreservesInternalAndDisplayByteOrder() {
 		var transactionBytes = Encoding.ASCII.GetBytes("abc");
-		var internalHash = Convert.FromHexString("4F8B42C22DD3729B519BA6F68D2DA7CC5B2D606D05DAED5AD5128CC03E6C6358");
+		var internalHash = "4F8B42C22DD3729B519BA6F68D2DA7CC5B2D606D05DAED5AD5128CC03E6C6358".ToHexByteArray();
 		var databaseHash = internalHash.Reverse().ToArray();
 
 		Assert.That(HashingFunctions.ComputeTransactionHashInternalByteOrder(transactionBytes), Is.EqualTo(internalHash));
 		Assert.That(HashingFunctions.ComputeTransactionHash(transactionBytes), Is.EqualTo(databaseHash));
-		Assert.That(HashingFunctions.ComputeTransactionHashString(transactionBytes), Is.EqualTo(Convert.ToHexString(databaseHash)));
+		Assert.That(HashingFunctions.ComputeTransactionHashString(transactionBytes), Is.EqualTo(databaseHash.ToHexString(true).ToUpperInvariant()));
 	}
 
 	[Test]

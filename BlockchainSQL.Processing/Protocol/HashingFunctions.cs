@@ -79,7 +79,7 @@ namespace BlockchainSQL.Processing.Domain {
         /// <returns>String representation of block hash (RPC byte order)</returns>
         public static string BlockHeaderHashString(IEnumerable<byte> rawBlockHeaderBytes) {
             var hash = ComputeBlockHeaderHash(rawBlockHeaderBytes);
-            return BitConverter.ToString(hash).Replace("-", String.Empty);
+            return hash.ToHexString(true).ToUpperInvariant();
         }
 
         /// <summary>
@@ -99,7 +99,7 @@ namespace BlockchainSQL.Processing.Domain {
 
         public static string ComputeTransactionHashString(IEnumerable<byte> rawTransactionBytes) {
             var hashBytes = ComputeTransactionHash(rawTransactionBytes);
-            return BitConverter.ToString(hashBytes).Replace("-", String.Empty);
+            return hashBytes.ToHexString(true).ToUpperInvariant();
         }
     }
 }

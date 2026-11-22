@@ -109,7 +109,7 @@ namespace BlockchainSQL.Processing {
 
 
 		public static string BytesToString(byte[] bytes) {
-            return BitConverter.ToString(bytes).Replace("-", string.Empty);
+            return bytes.ToHexString(true).ToUpperInvariant();
         }
 
         public static byte[] StringToBytes(string textFormat) {
