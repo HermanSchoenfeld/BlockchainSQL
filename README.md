@@ -70,7 +70,7 @@ dotnet build "BlockchainSQL All.sln" -c Release -p:Sphere10FrameworkRoot=C:/Sour
 
 ### Framework packages
 
-`BlockchainSQL.Packages.sln` contains only the product projects and selects package mode. `Directory.Build.props` pins Framework to `3.2.0-ci.160.43660265392.1`. `NuGet.Config` maps Framework packages to the authenticated `sphere10-gitea-private` NuGet source and other dependencies to nuget.org.
+`BlockchainSQL.Packages.sln` contains only the product projects and selects package mode. `Directory.Build.props` pins Framework to the released `3.2.0`, which `NuGet.Config` restores from nuget.org with every other dependency.
 
 Configure the Gitea NuGet service-index URL as a user or CI source named `sphere10-gitea-private`, with credentials permitted to read the private package registry. Keep credentials outside this repository. The repository configuration inherits that source so the package build is independent of sibling source checkouts and the former folder feed.
 

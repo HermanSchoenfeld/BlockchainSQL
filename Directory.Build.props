@@ -8,6 +8,6 @@
 		<UseSphere10FrameworkSource Condition="'$(UseSphere10FrameworkSource)' == '' and '$(SolutionName)' == 'BlockchainSQL.Packages'">false</UseSphere10FrameworkSource>
 		<UseSphere10FrameworkSource Condition="'$(UseSphere10FrameworkSource)' == ''">true</UseSphere10FrameworkSource>
 		<Sphere10FrameworkRoot Condition="'$(Sphere10FrameworkRoot)' == ''">$(MSBuildThisFileDirectory)../Framework</Sphere10FrameworkRoot>
-		<Sphere10FrameworkVersion Condition="'$(Sphere10FrameworkVersion)' == ''">3.2.0-ci.160.43660265392.1</Sphere10FrameworkVersion>
+		<Sphere10FrameworkVersion Condition="'$(Sphere10FrameworkVersion)' == ''">3.2.0</Sphere10FrameworkVersion>
 	</PropertyGroup>
 </Project>
