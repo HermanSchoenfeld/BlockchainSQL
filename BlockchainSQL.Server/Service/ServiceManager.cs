@@ -109,7 +109,7 @@ namespace BlockchainSQL.Server {
 				}
 			} catch {
 				if (Directory.Exists(destPath))
-					await Tools.FileSystem.DeleteDirectoryAsync(destPath, true);
+					await Task.Run(() => Tools.FileSystem.DeleteDirectory(destPath, true));
 				throw;
 			}
 		}
@@ -147,7 +147,7 @@ namespace BlockchainSQL.Server {
 				throw new SoftwareException(await started.StandardOutput.ReadToEndAsync());
 			}
 			// Clean dangling files left due to file lock bugs from ManagedInstallerClass
-			await Tools.FileSystem.DeleteDirectoryAsync(destPath);
+			await Task.Run(() => Tools.FileSystem.DeleteDirectory(destPath));
 		}
 
 		public static async Task UninstallService(string destPath) {
@@ -197,7 +197,7 @@ namespace BlockchainSQL.Server {
 			GlobalSettings.Get<ServiceScannerSettings>().Delete();
 			GlobalSettings.Get<WebSettings>().Delete();
 
-			await Tools.FileSystem.DeleteDirectoryAsync(destPath, true);
+			await Task.Run(() => Tools.FileSystem.DeleteDirectory(destPath, true));
 		}
 
 		public static async Task SetServiceRecovery(TimeSpan duration) {
