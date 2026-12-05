@@ -28,7 +28,7 @@ namespace BlockchainSQL.Server {
 		public static void RunAsUninstallServiceCommand(CommandLineResults uninstallCommand) {
 			BuildFramework()
 				.AddServices(services => services.AddTransient<IUserInterfaceServices, ConsoleApplicationUserInterfaceServices>())
-				.Start();
+				.StartFramework();
 			var path = uninstallCommand.GetSingleArgumentValue("path");
 			ServiceManager.UninstallService(path).Wait();
 			Console.WriteLine("Service Stopped & Uninstalled");

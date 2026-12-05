@@ -29,7 +29,7 @@ namespace BlockchainSQL.Server {
 			// load first-run time
 			BuildFramework()
 				.AddServices(services => services.AddTransient<IUserInterfaceServices, ConsoleApplicationUserInterfaceServices>())
-				.Start();
+				.StartFramework();
 			ServiceBase.Run(new BlockchainSQLService());
 		}
 

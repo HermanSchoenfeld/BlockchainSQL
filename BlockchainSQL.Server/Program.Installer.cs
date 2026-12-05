@@ -29,7 +29,7 @@ namespace BlockchainSQL.Server {
 		private static void RunAsInstallServiceCommand(CommandLineResults installCommand) {
 			BuildFramework()
 				.AddServices(services => services.AddTransient<IUserInterfaceServices, ConsoleApplicationUserInterfaceServices>())
-				.Start();
+				.StartFramework();
 			
 			var path = installCommand.GetSingleArgumentValue("path");
 			var start = installCommand.HasArgument("start");
