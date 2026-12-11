@@ -1,53 +1,55 @@
 // Copyright (c) Herman Schoenfeld 2018 - Present. All rights reserved. (https://sphere10.com/products/blockchainsql)
 // Author: Herman Schoenfeld <herman@sphere10.com>
 //
-// Distributed under the GPLv3 software license, see the accompanying file LICENSE 
+// Distributed under the GPLv3 software license, see the accompanying file LICENSE
 // or visit https://github.com/HermanSchoenfeld/blockchainsql/blob/master/LICENSE
 //
 // This notice must not be removed when duplicating this file or its contents, in whole or in part.
 
 using Sphere10.Framework;
 using Sphere10.Framework.Windows.Forms;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
-
 
 namespace BlockchainSQL.Server {
+	/// <summary>The Installation Directory step: the folder the service is installed in, optionally in its own sub-folder.</summary>
 	public partial class InstallationDirectoryScreen : InstallWizardScreenBase {
 		private const string DefaultBlockchainSQLServiceFolder = "BlockchainSQL";
 
 		public InstallationDirectoryScreen() {
 			InitializeComponent();
-			this.StateChanged += TryShowInstallDir;
+			StateChanged += TryShowInstallDir;
 			_createServiceFolderCheckBox.Text = string.Format(_createServiceFolderCheckBox.Text, DefaultBlockchainSQLServiceFolder);
 		}
 
-		public override Task<Result> Validate() {
-			return ValidateDestinationPath(Model.ServiceDirectory);
+		// The directory the service installs to, as the step's inputs name it.
+		private string SelectedDirectory {
+			get {
+				var dir = _pathSelector.Path;
+				if (_createServiceFolderCheckBox.Checked && !string.IsNullOrWhiteSpace(dir))
+					dir = Path.Combine(dir, DefaultBlockchainSQLServiceFolder);
+				return dir;
+			}
 		}
 
-		protected override void CopyUIToModel() {
-			var dir = _pathSelector.Path;
-			if (_createServiceFolderCheckBox.Checked)
-				dir = Path.Combine(dir, DefaultBlockchainSQLServiceFolder);
-			Model.ServiceDirectory = dir;
-			Model.StartAfterInstall = _startServiceCheckBox.Checked;
+		public override Task<Result> Validate() => ValidateDestinationPath(SelectedDirectory);
+
+		public override Task OnNext() {
+			CopyUIToModel();
+			return Task.CompletedTask;
 		}
+
+		protected override void CopyUIToModel() => Model.ServiceDirectory = SelectedDirectory;
 
 		protected override void CopyModelToUI() {
+			if (Wizard == null)
+				return;
 			if (string.IsNullOrWhiteSpace(Model.ServiceDirectory)) {
 				_pathSelector.Path = string.Empty;
 				_createServiceFolderCheckBox.Checked = true;
-				_startServiceCheckBox.Checked = false;
+				TryShowInstallDir();
 				return;
 			}
 
@@ -58,7 +60,6 @@ namespace BlockchainSQL.Server {
 			} else
 				_createServiceFolderCheckBox.Checked = false;
 			_pathSelector.Path = dir;
-			_startServiceCheckBox.Checked = Model.StartAfterInstall;
 			TryShowInstallDir();
 		}
 
@@ -73,23 +74,22 @@ namespace BlockchainSQL.Server {
 					if (files.Select(Path.GetFileName).Select(s => s.ToUpperInvariant()).Contains(exeFile)) {
 						result.AddError("Service already installed in '{0}'", path);
 					} else {
-						if (await QuestionDialog.ShowAsync(this, SystemIconType.Question, "Path already exists", "Destination directory '{0}' contains files. If you continue this will delete them?".FormatWith(path), "Continue", "Cancel") == DialogExResult.Button2) {
+						var question = "Destination directory '{0}' contains files. If you continue this will delete them?".FormatWith(path);
+						var answer = await QuestionDialog.ShowAsync(this, SystemIconType.Question, "Path already exists", question, "Continue", "Cancel");
+						if (answer == DialogExResult.Button2)
 							result.AddError("Path '{0}' contains files", path);
-						}
 					}
 				}
 			}
 			return result;
 		}
 
-
+		// Names the folder the service will be installed in, as the inputs change.
 		private void TryShowInstallDir() {
-			if (!string.IsNullOrWhiteSpace(Model.ServiceDirectory) && Path.IsPathFullyQualified(Model.ServiceDirectory)) {
-				_installDirLabel.Visible = true;
-				_installDirLabel.Text = $"Installation Directory: {Model.ServiceDirectory}";
-			} else
-				_installDirLabel.Visible = false;
-
+			var dir = SelectedDirectory;
+			_installDirLabel.Text = !string.IsNullOrWhiteSpace(dir) && Path.IsPathFullyQualified(dir)
+				? $"Installs to {dir}"
+				: "Choose the folder to install the service in.";
 		}
 	}
 }

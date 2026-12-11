@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net11.0</TargetFramework>
+		<TargetFramework>net11.0-windows</TargetFramework>
+		<UseWindowsForms>true</UseWindowsForms>
 		<OutputType>Library</OutputType>
 		<IsTestProject>true</IsTestProject>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -11,6 +12,7 @@
 		<ProjectReference Include="..\BlockchainSQL.DataAccess\BlockchainSQL.DataAccess.csproj" />
 		<ProjectReference Include="..\BlockchainSQL.DataObjects\BlockchainSQL.DataObjects.csproj" />
 		<ProjectReference Include="..\BlockchainSQL.Processing\BlockchainSQL.Processing.csproj" />
+		<ProjectReference Include="..\BlockchainSQL.Server\BlockchainSQL.Server.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<Sphere10Library Include="Sphere10.Framework.CryptoEx" />

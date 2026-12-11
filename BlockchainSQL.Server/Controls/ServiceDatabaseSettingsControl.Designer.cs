@@ -48,7 +48,7 @@ namespace BlockchainSQL.Server {
 			this._loadingCircle.BackColor = System.Drawing.Color.Transparent;
 			this._loadingCircle.Color = System.Drawing.Color.DarkGray;
 			this._loadingCircle.InnerCircleRadius = 5;
-			this._loadingCircle.Location = new System.Drawing.Point(317, 249);
+			this._loadingCircle.Location = new System.Drawing.Point(261, 228);
 			this._loadingCircle.Margin = new System.Windows.Forms.Padding(6, 5, 6, 5);
 			this._loadingCircle.Name = "_loadingCircle";
 			this._loadingCircle.NumberSpoke = 12;
@@ -64,10 +64,10 @@ namespace BlockchainSQL.Server {
 			// _generateDatabaseButton
 			// 
 			this._generateDatabaseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-			this._generateDatabaseButton.Location = new System.Drawing.Point(456, 249);
+			this._generateDatabaseButton.Location = new System.Drawing.Point(425, 228);
 			this._generateDatabaseButton.Margin = new System.Windows.Forms.Padding(6, 5, 6, 5);
 			this._generateDatabaseButton.Name = "_generateDatabaseButton";
-			this._generateDatabaseButton.Size = new System.Drawing.Size(88, 27);
+			this._generateDatabaseButton.Size = new System.Drawing.Size(125, 27);
 			this._generateDatabaseButton.TabIndex = 10;
 			this._generateDatabaseButton.Text = "Generate Database";
 			this._generateDatabaseButton.UseVisualStyleBackColor = true;
@@ -76,10 +76,10 @@ namespace BlockchainSQL.Server {
 			// _testButton
 			// 
 			this._testButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-			this._testButton.Location = new System.Drawing.Point(356, 249);
+			this._testButton.Location = new System.Drawing.Point(294, 228);
 			this._testButton.Margin = new System.Windows.Forms.Padding(6, 5, 6, 5);
 			this._testButton.Name = "_testButton";
-			this._testButton.Size = new System.Drawing.Size(88, 27);
+			this._testButton.Size = new System.Drawing.Size(125, 27);
 			this._testButton.TabIndex = 9;
 			this._testButton.Text = "Test Connection";
 			this._testButton.UseVisualStyleBackColor = true;
@@ -95,7 +95,7 @@ namespace BlockchainSQL.Server {
 			this.Controls.Add(this._databaseConnectionPanel);
 			this.Margin = new System.Windows.Forms.Padding(7, 10, 7, 10);
 			this.Name = "ServiceSettingsControl";
-			this.Size = new System.Drawing.Size(550, 281);
+			this.Size = new System.Drawing.Size(550, 262);
 			this.ResumeLayout(false);
 
 		}

@@ -15,10 +15,16 @@ using System.Threading.Tasks;
 
 namespace BlockchainSQL.Server;
 
+/// <summary>
+/// Installs the BlockchainSQL Windows Service: Installation Directory, Blockchain Database, Trusted Node, Scanner and Web Explorer steps, then the
+/// Web Database and Web Explorer Blockchain Database steps when the web explorer is enabled, and a review finished by Install. Each step is
+/// shown at its own height.
+/// </summary>
 public class InstallWizard : WinFormsWizardBase<InstallWizardModel> {
 
 	public InstallWizard()
 		: base("Install BlockchainSQL Server Service", InstallWizardModel.Default, "Install") {
+		StepSizing = WizardStepSizing.EachStep;
 	}
 
 	protected override Task<Result> Validate() {
@@ -46,6 +52,7 @@ public class InstallWizard : WinFormsWizardBase<InstallWizardModel> {
 		yield return new ServiceNodeSettingsScreen();
 		yield return new ServiceScannerSettingsScreen();
 		yield return new WebSettingsScreen();
+		yield return new InstallReviewScreen();
 	}
 
 }

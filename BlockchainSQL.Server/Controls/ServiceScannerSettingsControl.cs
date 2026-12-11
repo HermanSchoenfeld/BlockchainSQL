@@ -44,17 +44,17 @@ namespace BlockchainSQL.Server.Controls {
 		protected override void CopyModelToUI() {
 			if (Model == null)
 				return;
-			_optionsListBox.SetItemChecked(0, Model.StoreScriptData);
+			_storeScriptDataCheckBox.Checked = Model.StoreScriptData;
 			_maxMemoryIntBox.Value = _model.MaxMemoryBufferSizeMB;
 		}
 
 		protected override void CopyUIToModel() {
 			Guard.Ensure(Model != null, "Model not set");
-			Model.StoreScriptData = _optionsListBox.GetItemChecked(0);
+			Model.StoreScriptData = _storeScriptDataCheckBox.Checked;
 			_model.MaxMemoryBufferSizeMB = _maxMemoryIntBox.Value.GetValueOrDefault(500);
 		}
 		private void ClearUI() {
-			_optionsListBox.SetItemChecked(0, false);
+			_storeScriptDataCheckBox.Checked = false;
 			_maxMemoryIntBox.Value = null;
 		}
 

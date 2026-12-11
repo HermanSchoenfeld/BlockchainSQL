@@ -109,7 +109,7 @@ dotnet run --project BlockchainSQL.Server/BlockchainSQL.Server.csproj -c Release
 dotnet run --project BlockchainSQL.Web/BlockchainSQL.Web.csproj -c Release -p:BuildRevision=0
 ```
 
-The server's install wizard configures the database, node, scanner and optional web explorer. Existing user settings retain their type identities. The web launch profile listens at `http://localhost:5000`.
+The server's install wizard asks one thing per step: the installation directory, the blockchain database, the trusted node, the scanner and the optional web explorer, whose web database and blockchain database steps appear only when it is enabled. A review step lists the choices and whether to start the service, and **Install** installs it. Existing user settings retain their type identities. The web launch profile listens at `http://localhost:5000`.
 
 Publish the server and web application together:
 

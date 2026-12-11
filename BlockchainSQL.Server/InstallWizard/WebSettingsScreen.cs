@@ -1,7 +1,7 @@
 // Copyright (c) Herman Schoenfeld 2018 - Present. All rights reserved. (https://sphere10.com/products/blockchainsql)
 // Author: Herman Schoenfeld <herman@sphere10.com>
 //
-// Distributed under the GPLv3 software license, see the accompanying file LICENSE 
+// Distributed under the GPLv3 software license, see the accompanying file LICENSE
 // or visit https://github.com/HermanSchoenfeld/blockchainsql/blob/master/LICENSE
 //
 // This notice must not be removed when duplicating this file or its contents, in whole or in part.
@@ -9,68 +9,57 @@
 using BlockchainSQL.Processing;
 using Sphere10.Framework;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
-using BlockchainSQL.DataAccess;
 
 namespace BlockchainSQL.Server {
+	/// <summary>
+	/// The Web Explorer step: whether the service hosts the web explorer, and its HTTP port. Enabling it injects the Web Database and Web Explorer
+	/// Blockchain Database steps after this one; disabling it removes them again.
+	/// </summary>
 	public partial class WebSettingsScreen : InstallWizardScreenBase {
+		private const int DefaultPort = 5000;
+
 		public WebSettingsScreen() {
 			InitializeComponent();
 		}
 
-		public override async Task<Result> Validate() {
-			var result = Model.WebSettings.Validate();
-			if (result.IsFailure)
-				return result;
-			if (Model.WebSettings.Enabled)
-				result = await ValidateDatabase();
-			return result;
+		public override Task<Result> Validate() {
+			var proposed = new WebSettings { Enabled = _enableWebUICheckBox.Checked, Port = _portIntBox.Value.GetValueOrDefault(DefaultPort) };
+			return Task.FromResult(proposed.Validate());
 		}
 
-		public async Task<Result> ValidateDatabase() {
-			var result = Result.Default;
-			;
-			var webResult = await _webSettingsControl.WebDatabasePanel.TestConnection();
-			if (webResult.IsFailure) {
-				result.AddError("Unable to connect to web database");
-				result.Merge(webResult);
+		public override async Task OnNext() {
+			CopyUIToModel();
+			Wizard.RemoveSubsequentScreensOfType<WebDatabaseScreen>();
+			Wizard.RemoveSubsequentScreensOfType<WebBlockchainDatabaseScreen>();
+			if (Model.WebSettings.Enabled) {
+				// Inject inserts immediately after this step, so insert the later step first.
+				await Wizard.InjectScreen(new WebBlockchainDatabaseScreen());
+				await Wizard.InjectScreen(new WebDatabaseScreen());
 			}
-
-			var bsqlResult = await _webSettingsControl.BlockchainDatabasePanel.TestConnection();
-			if (bsqlResult.IsFailure) {
-				result.AddError("Unable to connect to blockchain database");
-				result.Merge(bsqlResult);
-			}
-
-			return result;
 		}
 
 		protected override void CopyModelToUI() {
-			_webSettingsControl.Model = new WebSettings {
-				Enabled = Model.WebSettings.Enabled,
-				Port = Model.WebSettings.Port,
-				WebDBMSType = Model.WebSettings.WebDBMSType,
-				WebDatabaseConnectionString = Model.WebSettings.WebDatabaseConnectionString,
-				BlockchainDBMSType = Model.WebSettings.BlockchainDBMSType,
-				BlockchainDatabaseConnectionString = Model.WebSettings.BlockchainDatabaseConnectionString
-			};
+			if (Wizard == null)
+				return;
+			_enableWebUICheckBox.Checked = Model.WebSettings.Enabled;
+			_portIntBox.Value = Model.WebSettings.Port;
+			ShowPortAvailability();
 		}
 
 		protected override void CopyUIToModel() {
-			Model.WebSettings.Enabled = _webSettingsControl.Model.Enabled;
-			Model.WebSettings.Port = _webSettingsControl.Model.Port;
-			Model.WebSettings.WebDBMSType = _webSettingsControl.Model.WebDBMSType;
-			Model.WebSettings.WebDatabaseConnectionString = _webSettingsControl.Model.WebDatabaseConnectionString;
-			Model.WebSettings.BlockchainDBMSType = _webSettingsControl.Model.BlockchainDBMSType;
-			Model.WebSettings.BlockchainDatabaseConnectionString = _webSettingsControl.Model.BlockchainDatabaseConnectionString;
+			Model.WebSettings.Enabled = _enableWebUICheckBox.Checked;
+			Model.WebSettings.Port = _portIntBox.Value.GetValueOrDefault(DefaultPort);
 		}
 
+		private void EnableWebUICheckBox_CheckedChanged(object sender, EventArgs e) => ShowPortAvailability();
+
+		// The port applies only to a hosted explorer, so it is disabled with its label and explanation otherwise.
+		private void ShowPortAvailability() {
+			var enabled = _enableWebUICheckBox.Checked;
+			_portLabel.Enabled = enabled;
+			_portIntBox.Enabled = enabled;
+			_portExplanationLabel.Enabled = enabled;
+		}
 	}
 }
