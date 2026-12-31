@@ -101,7 +101,7 @@ namespace BlockchainSQL.Server {
 		private async void _hardwareManualMenuItem_Click(object sender, EventArgs e) {
 			try {
 				var launcher = Sphere10Framework.Instance.ServiceProvider.GetService<IWebsiteLauncher>();
-				await launcher.LaunchWebsiteAsync("https://sphere10.com/products/blockchainsql/hardware-manual");
+				await launcher.LaunchWebsiteAsync("https://sphere10.com/products/blockchainsql/hardware-guide");
 			} catch (Exception error) {
 				await ExceptionDialog.ShowAsync(this, error);
 			}
