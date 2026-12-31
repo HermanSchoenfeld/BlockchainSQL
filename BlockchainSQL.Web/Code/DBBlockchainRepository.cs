@@ -106,31 +106,12 @@ namespace BlockchainSQL.Web.Code {
 		public async Task<QueryResult> Execute(string sql, int page, int pageSize) {
 			int newPageCount = 0;
 
-			string orderByHint = null;
-			#region Extract order by clause for mssql CTE
-			var queryXml =
-				Microsoft.SqlServer.Management.SqlParser.Parser.Parser.Parse(sql)
-					.Script
-					.Xml
-					.ToString();
+			// Only a single SELECT statement is run. The check also takes out the final ORDER BY, which orders the pages.
+			var query = UserQuery.Parse(sql);
+			if (query.IsFailure)
+				throw new InvalidOperationException(query.ErrorMessages.ToDelimittedString(" "));
 
-			var xmlDoc = new XmlDocument();
-			xmlDoc.LoadXml(queryXml);
-			var orderBys = xmlDoc.SelectNodes("/SqlScript/SqlBatch/SqlSelectStatement/SqlSelectSpecification/SqlOrderByClause");
-
-			if (orderBys.Count > 0) {
-				var last = orderBys.Item(orderBys.Count - 1);
-				orderByHint = last.FirstChild?.Value;
-				if (!string.IsNullOrWhiteSpace(orderByHint)) {
-					orderByHint = orderByHint.Replace("\r", string.Empty);
-					sql = sql.Replace(orderByHint, "/*" + orderByHint + "*/");
-					orderByHint = orderByHint.Replace("\n", string.Empty).Replace("\r", string.Empty);
-				}
-
-			}
-			#endregion
-
-			var result = await WithDirtyScope(() => _dac.ExecuteUserSQL(sql, page, pageSize, orderByHint, out newPageCount));
+			var result = await WithDirtyScope(() => _dac.ExecuteUserSQL(query.Value, page, pageSize, out newPageCount));
 
 			return new QueryResult {
 				Page = page,

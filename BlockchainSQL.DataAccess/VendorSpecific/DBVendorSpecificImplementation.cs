@@ -109,8 +109,8 @@ WHERE
 
 		public abstract void CleanupDatabase(IDAC dac);
 
-		public abstract DataTable ExecuteUserSQL(IDAC dac, string userSql, int page, int pageSize, string orderByHint,
-		                                         out int pageCount);
+		public abstract DataTable ExecuteUserSQL(IDAC dac, UserQuery query, int page, int pageSize, out int pageCount);
+
 		public abstract IEnumerable<StatementLine> GetStatementLines(IDAC dac, string address);
 
 		public virtual bool IsValidSchema(IDAC dac) 

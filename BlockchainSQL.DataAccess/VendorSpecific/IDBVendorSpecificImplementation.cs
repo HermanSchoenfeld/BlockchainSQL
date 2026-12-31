@@ -39,7 +39,8 @@ namespace BlockchainSQL.DataAccess {
 
         void CleanupDatabase(IDAC dac);
 
-		DataTable ExecuteUserSQL(IDAC dac, string userSql, int page, int pageSize, string orderByHint, out int pageCount);
+		/// <summary>Runs a visitor's query, which only exists in its checked form, and returns one page of its rows.</summary>
+		DataTable ExecuteUserSQL(IDAC dac, UserQuery query, int page, int pageSize, out int pageCount);
 
         IEnumerable<StatementLine> GetStatementLines(IDAC dac, string address);
 

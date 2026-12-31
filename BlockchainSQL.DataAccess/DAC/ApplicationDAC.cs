@@ -39,8 +39,9 @@ namespace BlockchainSQL.DataAccess {
             _vendorSpecificImplementation.CleanupDatabase(DecoratedDAC);
         }
 
-        public DataTable ExecuteUserSQL(string userSql, int page, int pageSize, string orderByHint, out int pageCount) {
-            return _vendorSpecificImplementation.ExecuteUserSQL(DecoratedDAC, userSql, page, pageSize, orderByHint, out pageCount);
+        /// <summary>Runs a visitor's query and returns one page of its rows. Only a checked query is accepted, see <see cref="UserQuery.Parse"/>.</summary>
+        public DataTable ExecuteUserSQL(UserQuery query, int page, int pageSize, out int pageCount) {
+            return _vendorSpecificImplementation.ExecuteUserSQL(DecoratedDAC, query, page, pageSize, out pageCount);
         }
 
         public IEnumerable<StatementLine> GetStatementLines(string address) {

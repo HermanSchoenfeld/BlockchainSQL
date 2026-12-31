@@ -12,6 +12,9 @@
 	  <Sphere10Library Include="Sphere10.Framework.Data.Sqlite" />
 	</ItemGroup>
 	<ItemGroup>
+		<PackageReference Include="Microsoft.SqlServer.Management.SqlParser" />
+	</ItemGroup>
+	<ItemGroup>
 		<ProjectReference Include="..\BlockchainSQL.DataObjects\BlockchainSQL.DataObjects.csproj" />
 		<ProjectReference Include="..\BlockchainSQL.Web.DataAccess\BlockchainSQL.Web.DataAccess.csproj" />
 	</ItemGroup>

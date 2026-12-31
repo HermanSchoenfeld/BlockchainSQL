@@ -35,7 +35,7 @@ namespace BlockchainSQL.DataAccess {
             // do nothing
         }
 
-        public override DataTable ExecuteUserSQL(IDAC dac, string userSql, int page, int pageSize, string orderByHint, out int pageCount) {
+        public override DataTable ExecuteUserSQL(IDAC dac, UserQuery query, int page, int pageSize, out int pageCount) {
            throw new NotSupportedException(); 
         }
 

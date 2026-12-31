@@ -109,17 +109,21 @@ DEALLOCATE cur_rebuild";
             }
         }
 
-        public override DataTable ExecuteUserSQL(IDAC dac, string userSql, int page, int pageSize, string orderByHint, out int pageCount) {
+        /// <summary>Runs a checked visitor query one page at a time, by wrapping it into a paging statement.</summary>
+        public override DataTable ExecuteUserSQL(IDAC dac, UserQuery query, int page, int pageSize, out int pageCount) {
+            // Each pasted part ends its own line, so a line comment at its end cannot swallow the text that follows it
             const string pagedQuery =
-                @"WITH __UNPAGED_RESULT AS (	
+                @"WITH __UNPAGED_RESULT AS (
     {0}
 ), __PAGED_RESULT AS (
-    SELECT *, ROW_NUMBER() OVER ({3}) AS __ROWNUM FROM __UNPAGED_RESULT
+    SELECT *, ROW_NUMBER() OVER ({3}
+    ) AS __ROWNUM FROM __UNPAGED_RESULT
 )
 SELECT * FROM __PAGED_RESULT WHERE __ROWNUM > {2} AND __ROWNUM <= ({2} + {1})";
+            Guard.ArgumentNotNull(query, nameof(query));
             pageCount = -1;
 
-            var table = dac.ExecuteQuery(pagedQuery.FormatWith(userSql, pageSize, page*pageSize, orderByHint ?? "ORDER BY @@IDENTITY"));
+            var table = dac.ExecuteQuery(pagedQuery.FormatWith(query.SelectSql, pageSize, page*pageSize, query.OrderByClause ?? "ORDER BY @@IDENTITY"));
             table.Columns.Remove("__ROWNUM");
             return table;
         }
