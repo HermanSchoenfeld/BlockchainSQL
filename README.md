@@ -30,11 +30,11 @@ Based on the product description on [https://sphere10.com/products/blockchainsql
 
 ### GUI Scanner
 
-[![BlockchainSQL Scanner UI](https://sphere10.com/files/037f687f-8e3c-459b-ad40-f69ed166a1fa/Untitled.png)](https://sphere10.com/products/blockchainsql)
+[![BlockchainSQL Scanner UI](docs/images/scanner.webp)](https://sphere10.com/products/blockchainsql)
 
 ### Web Explorer
 
-[![BlockchainSQL Web Explorer](https://sphere10.com/files/78f27e7c-48fd-40d2-be9f-922ecf632f68/Untitled.png)](https://sphere10.com/products/blockchainsql)
+[![BlockchainSQL Web Explorer](docs/images/web-explorer.webp)](https://sphere10.com/products/blockchainsql)
 
 ## Documentation & Resources
 
@@ -42,6 +42,7 @@ Sphere10 provides additional end-user documentation and resources:
 
 - [Product Page](https://sphere10.com/products/blockchainsql)
 - [BlockchainSQL Manual](https://sphere10.com/products/blockchainsql/manual)
+- [Changelog](CHANGELOG.md)
 
 ## Build From Source
 
@@ -70,7 +71,7 @@ dotnet build "BlockchainSQL All.sln" -c Release -p:Sphere10FrameworkRoot=C:/Sour
 
 ### Framework packages
 
-`BlockchainSQL.Packages.sln` contains only the product projects and selects package mode. `Directory.Build.props` pins Framework to the released `3.2.3`, which `NuGet.Config` restores from nuget.org with every other dependency.
+`BlockchainSQL.Packages.sln` contains only the product projects and selects package mode. `Directory.Build.props` pins Framework to the released `3.3.0`, which `NuGet.Config` restores from nuget.org with every other dependency.
 
 Configure the Gitea NuGet service-index URL as a user or CI source named `sphere10-gitea-private`, with credentials permitted to read the private package registry. Keep credentials outside this repository. The repository configuration inherits that source so the package build is independent of sibling source checkouts and the former folder feed.
 
@@ -94,7 +95,9 @@ The NUnit project has offline tests for block rewards, hashing and protocol byte
 dotnet test BlockchainSQL.NUnit/BlockchainSQL.NUnit.csproj -c Release -p:BuildRevision=0
 ```
 
-Add `-p:UseSphere10FrameworkSource=false` to test against the pinned packages. SQL Server organizer tests are explicitly selected integration tests. They require `BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING` to contain a connection string for a test server with permission to create and drop databases. They create uniquely named databases and remove them after the fixture.
+Add `-p:UseSphere10FrameworkSource=false` to test against the pinned packages. SQL Server organizer tests are explicitly selected integration tests. They require `BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING` to contain a connection string for a test server with permission to create and drop databases. They create uniquely named databases and remove them after the fixture. SQL Server puts a new database's files in its default data folder. Set `BLOCKCHAINSQL_TEST_SQLSERVER_DATA_DIRECTORY` to an existing folder to have them created there instead.
+
+The tests that guard existing data need no window. `ServiceManagerTests` and `WebDatabaseCompletionTests` use scratch folders and a scratch Sqlite file, and `BlockchainDatabaseCompletionTests` is one of the SQL Server tests. The security rules are guarded by `UserQueryTests`, `WebAdministratorTests` and `ConnectionFormSettingsTests`, which need nothing, and by `UserQueryExecutionTests`, which runs accepted and refused queries on SQL Server. `InstallWizardTests` opens the wizard's windows on the desktop, so leave it out of an unattended run with `--filter "FullyQualifiedName!~InstallWizardTests"`.
 
 ```powershell
 dotnet test BlockchainSQL.NUnit/BlockchainSQL.NUnit.csproj -c Release -p:BuildRevision=0 --filter TestCategory=SQLServer
@@ -109,7 +112,7 @@ dotnet run --project BlockchainSQL.Server/BlockchainSQL.Server.csproj -c Release
 dotnet run --project BlockchainSQL.Web/BlockchainSQL.Web.csproj -c Release -p:BuildRevision=0
 ```
 
-The server's install wizard asks one thing per step: the installation directory, the blockchain database, the trusted node, the scanner and the optional web explorer, whose web database and blockchain database steps appear only when it is enabled. A review step lists the choices and whether to start the service, and **Install** installs it. Existing user settings retain their type identities. The web launch profile listens at `http://localhost:5000`.
+The server's install wizard asks one thing per step: the installation directory, the blockchain database, the trusted node, the scanner and the optional web explorer with its administrator, whose web database and blockchain database steps appear only when it is enabled. A review step lists the choices and whether to start the service, and **Install** installs it. Existing user settings retain their type identities. The web launch profile listens at `http://localhost:5000`.
 
 Publish the server and web application together:
 
@@ -119,6 +122,51 @@ Publish the server and web application together:
 ```
 
 The default output is `artifacts/portable`, with the web application in its `web` subdirectory. Use `-OutputDirectory` to choose another destination. Keep the published runtime configuration, dependency manifests, libraries and static files together.
+
+## Existing data
+
+Version 1.2 never changes or removes existing data without an explicit choice. The rules live in two places, `DatabaseGenerator` with `ApplicationDatabaseManagerBase.CompleteApplicationDatabase` for databases and `ServiceManager` for folders.
+
+- **Generating over an existing database** asks what to do. **Overwrite** deletes the database with all its data and creates it again. **Append** keeps every table and row and creates only the tables, columns and keys that are missing, through NHibernate's schema update. A database that has none of the application's tables is generated in full with its priming data. A database that already has some of them gets no priming data, because its rows are kept as they are. Up to version 1.1 Append ran the full generation, which dropped and recreated every table.
+- **Installing the service** needs an empty folder or one that does not exist yet. A folder with any file or subfolder is refused before anything is written, by the wizard's Installation Directory step and by `--install`. Up to version 1.1 the installer deleted the folder's content.
+- **Uninstalling the service** only works on the folder the service is registered in, which is read from the service's registration in Windows. Any other folder is refused, nothing in it is started and nothing is deleted. Up to version 1.1 the uninstaller started the program found in the selected folder and deleted that folder.
+
+## Web explorer security
+
+The web explorer is built to be reachable by anyone. Version 1.2 closes the ways in which a visitor could take it over. These are the rules and where they live.
+
+- **The administrator is set at installation.** The wizard's Web Explorer step asks for an administrator name and a password of at least 8 characters. `WebSettings` keeps the name and a salted hash of the password, never the password. Until an administrator is set, nobody can sign in. Up to version 1.1 every installation shipped with the same name and password in `appsettings.json`.
+- **Setting or changing the administrator later** is done on the server with `bsql web-admin --user <name> --password <password>`, from an administrator prompt, followed by a restart of the service. With `--print_hash` the command saves nothing and prints the hash, for `--install --web_admin <name> --web_admin_hash <hash>`.
+- **The database connections are changed only by the administrator.** The configuration form saves without a sign-in only while the web explorer has no databases at all, which is the state before its first configuration. Once it has them, saving needs the administrator's sign-in, and every save needs the page's request token. Up to version 1.1 anyone could post new connections at any time.
+- **A query is one SELECT statement.** `UserQuery.Parse` reads the text with Microsoft's SQL parser and refuses anything that is not exactly one SELECT: several statements, data changes, `SELECT INTO`, a `WITH` clause, server variables (`@@`) and text the parser cannot read. The query's final `ORDER BY` is taken out by its position and used for paging. Up to version 1.1 the text was pasted into the paging statement as it came, and a crafted query could close that statement and run anything the database account may run.
+- **Use a database account that can only read.** The parser is the first barrier, not the only one that should exist. Give the web explorer's blockchain connection an account with `SELECT` permission only.
+- **Saved queries are public.** A query saved from the query page gets a link, and anyone who has the link can read and run it. There is no list of them and no owner. Do not save a query that contains anything private.
+- **Result cells are shown as text.** A value that contains markup is displayed as it is, not interpreted by the browser.
+
+The Windows program has its own three rules.
+
+- **Remembered connections are stored encrypted.** The Generate Database, Diagnostic, Block File Importer and Network Block Importer windows remember their last connection in the user's settings, encrypted as the other settings are. A connection that version 1.1 stored in plain text is read once and stored encrypted at the next save. The encryption key is the same for every installation of the product, so it protects against casual reading of the settings file, not against someone who has the program.
+- **The service is registered with its path in quotation marks**, so Windows cannot start another program whose name matches the beginning of a path with spaces.
+- **A failed installation leaves nothing behind.** When the service cannot be started right after its installation, the installer removes the service's registration and the copied program.
+
+### What the web explorer accepts, before and after
+
+| Input | Up to 1.1 | 1.2 |
+|-------|-----------|-----|
+| Sign-in with `BSQL_Admin` and the shipped password | Accepted on every installation | Refused. Only the administrator set at installation or with `web-admin` signs in |
+| Configuration form, explorer already configured, no sign-in | Saved | Refused with "Sign in as the administrator to change the database connections." |
+| Configuration form without the page's request token | Saved | Refused (HTTP 400) |
+| Query with several statements, or one that is not a SELECT | Run when it fitted the paging statement | Refused with "Only a single SELECT statement can be run." |
+| Query that starts with `WITH` | Failed with a database error | Refused with a message that names the rule |
+| Query with `SELECT ... INTO` | Failed with a database error | Refused with a message that names the rule |
+| Query whose final `ORDER BY` contains `*/` in a text value | Ended the paging statement's comment early, which ran the rest as SQL | Paged by that `ORDER BY` as written. A query without a final `ORDER BY` is paged in no particular order, as before |
+| `--install` with `--web_admin` but no `--web_admin_hash`, or the reverse | Parameters did not exist | Refused before anything is installed |
+
+## Third-party libraries that are not open source
+
+The web explorer's pages use two libraries of the ASP.net Awesome product, `Omu.AwesomeMvc.dll` and `Omu.Awem.dll`. They are proprietary. They are not part of this repository, the GPL does not cover them, and each developer or organisation that builds or distributes the web explorer needs their own license from the vendor at [aspnetawesome.com](https://www.aspnetawesome.com).
+
+`BlockchainSQL.Web.csproj` expects both files beside the repository in `../3rdParty/AwesomeMvc.5.5/bin/Core/netstandard2.0`. Without them the web project does not build. The server, the scanner and every other project build and run without them.
 
 ## Project Structure
 
@@ -166,6 +214,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
 ## License
 
 This project is licensed under the **GNU GPL v3.0** (or later).
+
+The two ASP.net Awesome libraries the web explorer needs are proprietary and are not covered by this license. See [Third-party libraries that are not open source](#third-party-libraries-that-are-not-open-source).
 
 - See [`LICENSE`](LICENSE)
 - Copyright details: [`COPYRIGHT`](COPYRIGHT)

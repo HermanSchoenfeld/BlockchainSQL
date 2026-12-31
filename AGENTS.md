@@ -15,4 +15,6 @@ Launch: `dotnet run --project BlockchainSQL.Server/BlockchainSQL.Server.csproj -
 Active production project directories map to the canonical [source scope](../agents/knowledge/framework/scopes/source.md).
 `BlockchainSQL.NUnit/**` maps to the canonical [test scope](../agents/knowledge/framework/scopes/tests.md).
 Package mode uses `BlockchainSQL.Packages.sln` or `UseSphere10FrameworkSource=false` for direct project commands.
-SQL Server integration tests are opt-in and use `BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING` for a test server with create/drop database permission.
+SQL Server integration tests are opt-in and use `BLOCKCHAINSQL_TEST_SQLSERVER_CONNECTION_STRING` for a test server with create/drop database permission, and optionally `BLOCKCHAINSQL_TEST_SQLSERVER_DATA_DIRECTORY` for the folder of the scratch databases' files.
+`InstallWizardTests` opens windows on the desktop. Leave it out of unattended runs with `--filter "FullyQualifiedName!~InstallWizardTests"`.
+Existing data is never changed without an explicit choice. The README section "Existing data" states the rules for generating databases and for installing and uninstalling the service.
