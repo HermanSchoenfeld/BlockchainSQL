@@ -17,6 +17,7 @@
 		<Sphere10Library Include="Sphere10.Framework.Data.MSSQL" />
 		<Sphere10Library Include="Sphere10.Framework.Data.Sqlite" />
 		<Sphere10Library Include="Sphere10.Framework.Drawing" />
+		<Sphere10Library Include="Sphere10.Framework.Windows" />
 		<Sphere10Library Include="Sphere10.Framework.Windows.Forms" />
 		<Sphere10Library Include="Sphere10.Framework.Windows.Forms.MSSQL" />
 		<Sphere10Library Include="Sphere10.Framework.Windows.Forms.Sqlite" />
