@@ -164,9 +164,15 @@ The Windows program has its own three rules.
 
 ## Third-party libraries that are not open source
 
-The web explorer's pages use two libraries of the ASP.net Awesome product, `Omu.AwesomeMvc.dll` and `Omu.Awem.dll`. They are proprietary. They are not part of this repository, the GPL does not cover them, and each developer or organisation that builds or distributes the web explorer needs their own license from the vendor at [aspnetawesome.com](https://www.aspnetawesome.com).
+The web explorer's pages use two libraries of the ASP.net Awesome product, `Omu.AwesomeMvc.dll` and `Omu.Awem.dll`. They are proprietary. The two files are kept in this repository under `3rdParty` so that it builds as checked out, but the GPL does not cover them, and each developer or organisation that builds or distributes the web explorer needs their own license from the vendor at [aspnetawesome.com](https://www.aspnetawesome.com).
 
-`BlockchainSQL.Web.csproj` expects both files beside the repository in `../3rdParty/AwesomeMvc.5.5/bin/Core/netstandard2.0`. Without them the web project does not build. The server, the scanner and every other project build and run without them.
+`BlockchainSQL.Web.csproj` takes both files from `3rdParty/AwesomeMvc.5.5/bin/Core/netstandard2.0`. Up to the tag `v1.2.0` it expected them beside the repository, in `../3rdParty`. The server, the scanner and every other project build and run without them.
+
+## Continuous integration and releases
+
+The workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) runs on every push and pull request. It builds `BlockchainSQL.Packages.sln` on the released Framework packages and runs the tests against SQL Server LocalDB. The install wizard's tests open windows and are left out; run them on a desktop.
+
+A version tag (`v1.2.0`) is published by the same workflow: it checks out the tag, runs `Build-Portable.ps1`, checks that `bsql.exe` carries the tag's version, packs `blockchainsql-portable-<version>.zip` and creates the GitHub release with the zip as its asset and its SHA-256 in the text. The release text is `.github/release-notes/<tag>.md` when that file exists. A push to master publishes the newest version tag when it has no release yet, so a failed release is repeated by the next push. A release that exists is never replaced.
 
 ## Project Structure
 

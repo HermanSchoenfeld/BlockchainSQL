@@ -2,6 +2,11 @@
 
 All notable changes to BlockchainSQL Server are recorded here, newest first.
 
+## After 1.2.0
+
+- **Continuous integration.** GitHub builds and tests every push and publishes the portable download as the release of a version tag. See the README.
+- The two proprietary ASP.net Awesome libraries are kept in the repository under `3rdParty`, so the web explorer builds as checked out. They stay proprietary and outside the GPL.
+
 ## 1.2.0 (31 December 2026)
 
 Published as `blockchainsql-portable-1.2.0.zip` on the GitHub release of the tag `v1.2.0`.
