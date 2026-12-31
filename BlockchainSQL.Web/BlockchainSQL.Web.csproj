@@ -110,10 +110,10 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Omu.Awem">
-      <HintPath>..\..\3rdParty\AwesomeMvc.5.5\bin\Core\netstandard2.0\Omu.Awem.dll</HintPath>
+      <HintPath>..\3rdParty\AwesomeMvc.5.5\bin\Core\netstandard2.0\Omu.Awem.dll</HintPath>
     </Reference>
     <Reference Include="Omu.AwesomeMvc">
-      <HintPath>..\..\3rdParty\AwesomeMvc.5.5\bin\Core\netstandard2.0\Omu.AwesomeMvc.dll</HintPath>
+      <HintPath>..\3rdParty\AwesomeMvc.5.5\bin\Core\netstandard2.0\Omu.AwesomeMvc.dll</HintPath>
     </Reference>
   </ItemGroup>
 </Project>
