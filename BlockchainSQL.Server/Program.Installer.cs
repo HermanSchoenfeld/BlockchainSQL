@@ -32,6 +32,12 @@ namespace BlockchainSQL.Server {
 				.StartFramework();
 			
 			var path = installCommand.GetSingleArgumentValue("path");
+
+			// The folder is checked before any setting is saved, so a refused installation changes nothing
+			var pathValidation = ServiceManager.ValidateInstallDirectory(path);
+			if (pathValidation.IsFailure)
+				throw new SoftwareException(pathValidation);
+
 			var start = installCommand.HasArgument("start");
 			var dbms = installCommand.GetEnumArgument<DBMSType>("dbms");
 			if (!dbms.IsIn(DBMSType.SQLServer))
@@ -51,7 +57,17 @@ namespace BlockchainSQL.Server {
 			var web_db = string.Empty;
 			var web_bsql_dbms = DBMSType.SQLServer;
 			var web_bsql_db = string.Empty;
+			var web_admin = string.Empty;
+			var web_admin_hash = string.Empty;
 			if (web) {
+				// The administrator arrives as a name and a password hash, so no password is on a command line that other programs can read
+				web_admin = installCommand.GetSingleArgumentValueOrDefault("web_admin", string.Empty);
+				web_admin_hash = installCommand.GetSingleArgumentValueOrDefault("web_admin_hash", string.Empty);
+				if (string.IsNullOrEmpty(web_admin) != string.IsNullOrEmpty(web_admin_hash))
+					throw new InvalidOperationException("Give both `web_admin` and `web_admin_hash`, or neither.");
+				if (!string.IsNullOrEmpty(web_admin_hash) && !web_admin_hash.StartsWith(PasswordHasher.FORMAT_PREFIX + ":"))
+					throw new InvalidOperationException("`web_admin_hash` is not a password hash. `web-admin --print_hash` prints one.");
+
 				web_port = Tools.Parser.Parse<int>(installCommand.GetSingleArgumentValue("web_port"));
 				web_dbms = Tools.Parser.Parse<DBMSType>(installCommand.GetSingleArgumentValue("web_dbms"));
 				web_db = installCommand.GetSingleArgumentValue("web_db");
@@ -87,6 +103,8 @@ namespace BlockchainSQL.Server {
 			webSettings.WebDatabaseConnectionString = web_db;
 			webSettings.BlockchainDBMSType = web_bsql_dbms;
 			webSettings.BlockchainDatabaseConnectionString = web_bsql_db;
+			webSettings.AdminUsername = web_admin;
+			webSettings.AdminPasswordHash = web_admin_hash;
 			webSettings.Validate().ThrowOnFailure();
 			webSettings.Save();
 

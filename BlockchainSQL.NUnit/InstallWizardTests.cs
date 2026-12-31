@@ -34,6 +34,8 @@ namespace BlockchainSQL.NUnit {
 		private const int StepWidth = 640;
 		private const string BlockchainConnection = "Data Source=localhost;Initial Catalog=BlockchainSQL;Integrated Security=True";
 		private const string WebConnection = "Data Source=localhost;Initial Catalog=BlockchainSQLWeb;Integrated Security=True";
+		private const string AdministratorName = "explorer-admin";
+		private const string AdministratorPassword = "wizard-test-password";
 
 		private static readonly string[] ExplorerDisabledCaptions = {
 			"Installation Directory", "Blockchain Database", "Trusted Node", "Scanner", "Web Explorer", "Review Installation"
@@ -116,6 +118,15 @@ namespace BlockchainSQL.NUnit {
 					webSettings = web;
 					FindControl<CheckBox>(web, "_enableWebUICheckBox").Checked = webExplorer;
 					Assert.That(FindControl<IntBox>(web, "_portIntBox").Enabled, Is.EqualTo(webExplorer));
+
+					// A hosted explorer is refused without an administrator, and accepted with a name and a password typed twice
+					Assert.That(FindControl<TextBox>(web, "_adminNameTextBox").Enabled, Is.EqualTo(webExplorer));
+					if (webExplorer) {
+						Assert.That((await web.Validate()).IsFailure, Is.True);
+						FindControl<TextBox>(web, "_adminNameTextBox").Text = AdministratorName;
+						FindControl<TextBox>(web, "_adminPasswordTextBox").Text = AdministratorPassword;
+						FindControl<TextBox>(web, "_adminConfirmTextBox").Text = AdministratorPassword;
+					}
 				}
 				SaveScreenshot((Form)dialog, $"install-wizard-{branch}-step-{captions.Count}.png");
 				if (!dialog.WizardManager.HasNext)
@@ -131,6 +142,9 @@ namespace BlockchainSQL.NUnit {
 			Assert.That(review, Does.Contain("Blockchain Database: BlockchainSQL On localhost (SQL Server)"));
 			Assert.That(review, Does.Contain(webExplorer ? "Web Explorer: Enabled, HTTP Port 5000" : "Web Explorer: Disabled"));
 			if (webExplorer) {
+				Assert.That(review, Does.Contain($"Web Explorer Administrator: {AdministratorName}"));
+				Assert.That(model.WebSettings.IsAdministrator(AdministratorName, AdministratorPassword), Is.True);
+				Assert.That(model.WebSettings.AdminPasswordHash, Does.Not.Contain(AdministratorPassword));
 				Assert.That(review, Does.Contain("Web Database: BlockchainSQLWeb On localhost (SQL Server)"));
 				Assert.That(review, Does.Contain("Web Explorer Blockchain Database: BlockchainSQL On localhost (SQL Server)"));
 			}

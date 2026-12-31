@@ -33,6 +33,13 @@ namespace BlockchainSQL.Server {
 			this._portLabel = new System.Windows.Forms.Label();
 			this._portIntBox = new Sphere10.Framework.Windows.Forms.IntBox();
 			this._portExplanationLabel = new System.Windows.Forms.Label();
+			this._adminNameLabel = new System.Windows.Forms.Label();
+			this._adminNameTextBox = new System.Windows.Forms.TextBox();
+			this._adminPasswordLabel = new System.Windows.Forms.Label();
+			this._adminPasswordTextBox = new System.Windows.Forms.TextBox();
+			this._adminConfirmLabel = new System.Windows.Forms.Label();
+			this._adminConfirmTextBox = new System.Windows.Forms.TextBox();
+			this._adminExplanationLabel = new System.Windows.Forms.Label();
 			this._groupBox.SuspendLayout();
 			this._layoutPanel.SuspendLayout();
 			this.SuspendLayout();
@@ -44,7 +51,7 @@ namespace BlockchainSQL.Server {
 			this._groupBox.Location = new System.Drawing.Point(0, 0);
 			this._groupBox.Name = "_groupBox";
 			this._groupBox.Padding = new System.Windows.Forms.Padding(10, 6, 10, 8);
-			this._groupBox.Size = new System.Drawing.Size(640, 139);
+			this._groupBox.Size = new System.Drawing.Size(640, 301);
 			this._groupBox.TabIndex = 0;
 			this._groupBox.TabStop = false;
 			this._groupBox.Text = "Web Explorer";
@@ -59,17 +66,31 @@ namespace BlockchainSQL.Server {
 			this._layoutPanel.Controls.Add(this._portLabel, 0, 2);
 			this._layoutPanel.Controls.Add(this._portIntBox, 0, 3);
 			this._layoutPanel.Controls.Add(this._portExplanationLabel, 0, 4);
+			this._layoutPanel.Controls.Add(this._adminNameLabel, 0, 5);
+			this._layoutPanel.Controls.Add(this._adminNameTextBox, 0, 6);
+			this._layoutPanel.Controls.Add(this._adminPasswordLabel, 0, 7);
+			this._layoutPanel.Controls.Add(this._adminPasswordTextBox, 0, 8);
+			this._layoutPanel.Controls.Add(this._adminConfirmLabel, 0, 9);
+			this._layoutPanel.Controls.Add(this._adminConfirmTextBox, 0, 10);
+			this._layoutPanel.Controls.Add(this._adminExplanationLabel, 0, 11);
 			this._layoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
 			this._layoutPanel.Location = new System.Drawing.Point(10, 22);
 			this._layoutPanel.Name = "_layoutPanel";
-			this._layoutPanel.RowCount = 6;
+			this._layoutPanel.RowCount = 13;
+			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
 			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
 			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
 			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
 			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
 			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
 			this._layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-			this._layoutPanel.Size = new System.Drawing.Size(620, 109);
+			this._layoutPanel.Size = new System.Drawing.Size(620, 271);
 			this._layoutPanel.TabIndex = 0;
 			//
 			// _enableWebUICheckBox
@@ -122,11 +143,82 @@ namespace BlockchainSQL.Server {
 			this._portExplanationLabel.Dock = System.Windows.Forms.DockStyle.Fill;
 			this._portExplanationLabel.ForeColor = System.Drawing.SystemColors.GrayText;
 			this._portExplanationLabel.Location = new System.Drawing.Point(0, 94);
-			this._portExplanationLabel.Margin = new System.Windows.Forms.Padding(0);
+			this._portExplanationLabel.Margin = new System.Windows.Forms.Padding(0, 0, 0, 12);
 			this._portExplanationLabel.Name = "_portExplanationLabel";
 			this._portExplanationLabel.Size = new System.Drawing.Size(620, 15);
 			this._portExplanationLabel.TabIndex = 4;
 			this._portExplanationLabel.Text = "The port the explorer listens on, such as 5000 for http://localhost:5000.";
+			//
+			// _adminNameLabel
+			//
+			this._adminNameLabel.AutoSize = true;
+			this._adminNameLabel.Location = new System.Drawing.Point(0, 121);
+			this._adminNameLabel.Margin = new System.Windows.Forms.Padding(0, 0, 0, 3);
+			this._adminNameLabel.Name = "_adminNameLabel";
+			this._adminNameLabel.Size = new System.Drawing.Size(115, 15);
+			this._adminNameLabel.TabIndex = 5;
+			this._adminNameLabel.Text = "Administrator Name";
+			//
+			// _adminNameTextBox
+			//
+			this._adminNameTextBox.Anchor = System.Windows.Forms.AnchorStyles.Left;
+			this._adminNameTextBox.Location = new System.Drawing.Point(0, 139);
+			this._adminNameTextBox.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+			this._adminNameTextBox.Name = "_adminNameTextBox";
+			this._adminNameTextBox.Size = new System.Drawing.Size(240, 23);
+			this._adminNameTextBox.TabIndex = 6;
+			//
+			// _adminPasswordLabel
+			//
+			this._adminPasswordLabel.AutoSize = true;
+			this._adminPasswordLabel.Location = new System.Drawing.Point(0, 166);
+			this._adminPasswordLabel.Margin = new System.Windows.Forms.Padding(0, 0, 0, 3);
+			this._adminPasswordLabel.Name = "_adminPasswordLabel";
+			this._adminPasswordLabel.Size = new System.Drawing.Size(133, 15);
+			this._adminPasswordLabel.TabIndex = 7;
+			this._adminPasswordLabel.Text = "Administrator Password";
+			//
+			// _adminPasswordTextBox
+			//
+			this._adminPasswordTextBox.Anchor = System.Windows.Forms.AnchorStyles.Left;
+			this._adminPasswordTextBox.Location = new System.Drawing.Point(0, 184);
+			this._adminPasswordTextBox.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+			this._adminPasswordTextBox.Name = "_adminPasswordTextBox";
+			this._adminPasswordTextBox.Size = new System.Drawing.Size(240, 23);
+			this._adminPasswordTextBox.TabIndex = 8;
+			this._adminPasswordTextBox.UseSystemPasswordChar = true;
+			//
+			// _adminConfirmLabel
+			//
+			this._adminConfirmLabel.AutoSize = true;
+			this._adminConfirmLabel.Location = new System.Drawing.Point(0, 211);
+			this._adminConfirmLabel.Margin = new System.Windows.Forms.Padding(0, 0, 0, 3);
+			this._adminConfirmLabel.Name = "_adminConfirmLabel";
+			this._adminConfirmLabel.Size = new System.Drawing.Size(104, 15);
+			this._adminConfirmLabel.TabIndex = 9;
+			this._adminConfirmLabel.Text = "Confirm Password";
+			//
+			// _adminConfirmTextBox
+			//
+			this._adminConfirmTextBox.Anchor = System.Windows.Forms.AnchorStyles.Left;
+			this._adminConfirmTextBox.Location = new System.Drawing.Point(0, 229);
+			this._adminConfirmTextBox.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+			this._adminConfirmTextBox.Name = "_adminConfirmTextBox";
+			this._adminConfirmTextBox.Size = new System.Drawing.Size(240, 23);
+			this._adminConfirmTextBox.TabIndex = 10;
+			this._adminConfirmTextBox.UseSystemPasswordChar = true;
+			//
+			// _adminExplanationLabel
+			//
+			this._adminExplanationLabel.AutoSize = true;
+			this._adminExplanationLabel.Dock = System.Windows.Forms.DockStyle.Fill;
+			this._adminExplanationLabel.ForeColor = System.Drawing.SystemColors.GrayText;
+			this._adminExplanationLabel.Location = new System.Drawing.Point(0, 256);
+			this._adminExplanationLabel.Margin = new System.Windows.Forms.Padding(0);
+			this._adminExplanationLabel.Name = "_adminExplanationLabel";
+			this._adminExplanationLabel.Size = new System.Drawing.Size(620, 15);
+			this._adminExplanationLabel.TabIndex = 11;
+			this._adminExplanationLabel.Text = "The administrator signs in to the web explorer to change its databases. At least 8 characters.";
 			//
 			// WebSettingsScreen
 			//
@@ -134,7 +226,7 @@ namespace BlockchainSQL.Server {
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.Controls.Add(this._groupBox);
 			this.Name = "WebSettingsScreen";
-			this.Size = new System.Drawing.Size(640, 139);
+			this.Size = new System.Drawing.Size(640, 301);
 			this._groupBox.ResumeLayout(false);
 			this._layoutPanel.ResumeLayout(false);
 			this._layoutPanel.PerformLayout();
@@ -152,5 +244,12 @@ namespace BlockchainSQL.Server {
 		private System.Windows.Forms.Label _portLabel;
 		private Sphere10.Framework.Windows.Forms.IntBox _portIntBox;
 		private System.Windows.Forms.Label _portExplanationLabel;
+		private System.Windows.Forms.Label _adminNameLabel;
+		private System.Windows.Forms.TextBox _adminNameTextBox;
+		private System.Windows.Forms.Label _adminPasswordLabel;
+		private System.Windows.Forms.TextBox _adminPasswordTextBox;
+		private System.Windows.Forms.Label _adminConfirmLabel;
+		private System.Windows.Forms.TextBox _adminConfirmTextBox;
+		private System.Windows.Forms.Label _adminExplanationLabel;
 	}
 }

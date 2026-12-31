@@ -68,6 +68,7 @@ namespace BlockchainSQL.Server {
 				Model.WebSettings.Enabled ? $"Web Explorer: Enabled, HTTP Port {Model.WebSettings.Port}" : "Web Explorer: Disabled"
 			};
 			if (Model.WebSettings.Enabled) {
+				lines.Add($"Web Explorer Administrator: {Model.WebSettings.AdminUsername}");
 				lines.Add($"Web Database: {DescribeDatabase(Model.WebSettings.WebDBMSType, Model.WebSettings.WebDatabaseConnectionString)}");
 				var explorerBlockchain = DescribeDatabase(Model.WebSettings.BlockchainDBMSType, Model.WebSettings.BlockchainDatabaseConnectionString);
 				lines.Add($"Web Explorer Blockchain Database: {explorerBlockchain}");

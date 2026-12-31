@@ -50,6 +50,15 @@ namespace BlockchainSQL.Server {
 						new("web_db", "\tDatabase connection string for web database", CommandLineParameterOptions.Optional | CommandLineParameterOptions.RequiresValue),
 						new("web_bsql_dbms", $"DBMS of blockchain database used by web-server (will default to `dbms` argument if omitted)", CommandLineParameterOptions.Optional | CommandLineParameterOptions.RequiresValue),
 						new("web_bsql_db", "\tDatabase connection string to blockchain database that web-server will use (will default to `db` argument if omitted)", CommandLineParameterOptions.Optional | CommandLineParameterOptions.RequiresValue),
+						new("web_admin", "Name of the web explorer's administrator (nobody can sign in if omitted)", CommandLineParameterOptions.Optional | CommandLineParameterOptions.RequiresValue),
+						new("web_admin_hash", "Password hash of the web explorer's administrator, as `web-admin --print_hash` prints it", CommandLineParameterOptions.Optional | CommandLineParameterOptions.RequiresValue),
+					}
+				),
+				new("web-admin", "Sets the name and password of the web explorer's administrator. Restart the service afterwards.",
+					new CommandLineParameter[] {
+						new("user", "\tName of the administrator", CommandLineParameterOptions.Mandatory | CommandLineParameterOptions.RequiresValue),
+						new("password", $"Password of the administrator, at least {BlockchainSQL.Processing.WebSettings.MinimumAdminPasswordLength} characters", CommandLineParameterOptions.Mandatory | CommandLineParameterOptions.RequiresValue),
+						new("print_hash", "Prints the password hash for `install --web_admin_hash` and saves nothing", CommandLineParameterOptions.Optional),
 					}
 				),
 				new("uninstall", "Uninstalls BlockchainSQL Server Windows Service",
@@ -67,7 +76,9 @@ namespace BlockchainSQL.Server {
 		[STAThread]
 		private static void Main(string[] args) {
 			try {
-				using (new AttachToCommandPromptScope()) {
+				// TEMPORARY guard: the command runs without the command prompt when the prompt cannot be used. See CommandPromptAttachment.
+				using (var commandPrompt = new CommandPromptAttachment()) {
+					commandPrompt.Open();
 					var userArgsResult = Arguments.TryParseArguments(args);
 					if (userArgsResult.IsFailure) {
 						userArgsResult.ErrorMessages.ForEach(Console.WriteLine);
@@ -105,6 +116,12 @@ namespace BlockchainSQL.Server {
 								SystemLog.RegisterLogger(Sphere10Framework.Instance.CreateApplicationLogger("installer.log"));
 							};
 							RunAsUninstallServiceCommand(userArgs.SubCommand);
+							break;
+						case "WEB-ADMIN":
+							Sphere10Framework.Instance.Initialized += () => {
+								SystemLog.RegisterLogger(Sphere10Framework.Instance.CreateApplicationLogger("installer.log"));
+							};
+							RunAsSetWebAdministratorCommand(userArgs.SubCommand);
 							break;
 						case "SERVICE":
 							Sphere10Framework.Instance.Initialized += () => {
