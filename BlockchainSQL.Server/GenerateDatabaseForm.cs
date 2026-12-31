@@ -90,49 +90,7 @@ namespace BlockchainSQL.Server {
 
         private async Task<bool> GenerateDatabase(DatabaseGenerationDataPolicy dataPolicy, DBMSType dbmsType, string connectionString, string databaseName) {
             using (_loadingCircle.BeginAnimationScope()) {
-				var dropExisting = false;
-                var createShell = false;
-                var createDatabase = false;
-                var schemaGenerator = BlockchainDatabase.NewDatabaseManager(dbmsType);
-                if (await Task.Run(() => schemaGenerator.DatabaseExists(connectionString))) {
-                    switch (
-                        await QuestionDialog.ShowAsync(
-                            this,
-                            SystemIconType.Warning,
-                            "Database Already Exists",
-                            "Database already exists. What would you like to do?",
-                            "&Cancel", "&Overwrite", "&Append")
-                        ) {
-                            case DialogExResult.Button1:
-                                return false;
-                            case DialogExResult.Button2:
-                                dropExisting = true;
-                                createShell = true;
-                                createDatabase = true;
-                                break;
-                            case DialogExResult.Button3:
-                                createDatabase = true;
-                                break;
-                    }
-                } else {
-                    createShell = true;
-                    createDatabase = true;
-                }
-
-                if (dropExisting)
-                    await Task.Run(() => schemaGenerator.DropDatabase(connectionString));
-
-                if (createShell)
-                    await Task.Run(() => schemaGenerator.CreateEmptyDatabase(connectionString));
-
-                if (createDatabase)
-                    await Task.Run(() => schemaGenerator.CreateApplicationDatabase(connectionString, dataPolicy, databaseName));
-
-
-
-                await DialogEx.ShowAsync(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                return true;
+                return await DatabaseGenerator.GenerateAsync(this, BlockchainDatabase.NewDatabaseManager(dbmsType), dataPolicy, connectionString, databaseName);
             }
         }
 
@@ -141,7 +99,7 @@ namespace BlockchainSQL.Server {
             try {
                 var settings = GlobalSettings.Get<FormSettings>();
                 _databaseConnectionPanel.SelectedDBMSType = settings.DBMSType;
-                _databaseConnectionPanel.ConnectionString = settings.ConnectionString;
+                _databaseConnectionPanel.ConnectionString = settings.GetConnectionString();
             } catch {
                 // dont propagate error (usually caused by programmer changing object type
             }
@@ -150,7 +108,7 @@ namespace BlockchainSQL.Server {
         private void SaveFormSettings() {
             var settings = GlobalSettings.Get<FormSettings>();
             settings.DBMSType = _databaseConnectionPanel.SelectedDBMSType;
-            settings.ConnectionString = _databaseConnectionPanel.ConnectionString;
+            settings.SetConnectionString(_databaseConnectionPanel.ConnectionString);
             settings.Save();
         }
 
@@ -158,12 +116,11 @@ namespace BlockchainSQL.Server {
         #endregion
 
         #region Internal types
-        public class FormSettings : SettingsObject {
+        public class FormSettings : ConnectionFormSettings {
 
 			public DBMSType DBMSType { get; set; } = DBMSType.SQLServer;
 
 
-			public string ConnectionString { get; set; }
 
 			public string DataGenRadioBox { get; set; } = "_primingRadioButton";
 

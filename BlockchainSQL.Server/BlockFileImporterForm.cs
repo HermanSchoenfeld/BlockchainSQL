@@ -43,7 +43,7 @@ namespace BlockchainSQL.Server {
 				var settings = UserSettings.Get<FileScannerFormSettings>();
 				_blkDataPathControl.Path = settings.BlockFilePath;
 				_dbConnectionBar.SelectedDBMSType = settings.DBMS;
-				_dbConnectionBar.ConnectionString = settings.ConnectionString;
+				_dbConnectionBar.ConnectionString = settings.GetConnectionString();
 				_disableIndexCheckBox.Checked = settings.DisableIndexes;
 			}
 		}
@@ -52,7 +52,7 @@ namespace BlockchainSQL.Server {
 			var settings = UserSettings.Get<FileScannerFormSettings>();
 			settings.BlockFilePath = _blkDataPathControl.Path;
 			settings.DBMS = _dbConnectionBar.SelectedDBMSType;
-			settings.ConnectionString = _dbConnectionBar.ConnectionString;
+			settings.SetConnectionString(_dbConnectionBar.ConnectionString);
 			settings.DisableIndexes = _disableIndexCheckBox.Checked;
 			settings.Save();
 		}
@@ -193,12 +193,11 @@ namespace BlockchainSQL.Server {
 
 	}
 
-	public class FileScannerFormSettings : SettingsObject {
+	public class FileScannerFormSettings : ConnectionFormSettings {
 		public string BlockFilePath { get; set; }
 
 		public DBMSType DBMS { get; set; } = DBMSType.SQLServer;
 
-		public string ConnectionString { get; set; }
 
 		public bool DisableIndexes { get; set; } = true;
 

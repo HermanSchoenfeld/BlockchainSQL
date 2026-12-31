@@ -131,7 +131,7 @@ namespace BlockchainSQL.Server
             try {
                 var settings = UserSettings.Get<FormSettings>();
                 _dbConnectionBar.SelectedDBMSType = settings.DBMSType;
-                _dbConnectionBar.ConnectionString = settings.ConnectionString;
+                _dbConnectionBar.ConnectionString = settings.GetConnectionString();
             } catch {
                 // dont propagate error (usually caused by programmer changing object type
             }
@@ -140,19 +140,18 @@ namespace BlockchainSQL.Server
         private void SaveFormSettings() {
             var settings = UserSettings.Get<FormSettings>();
             settings.DBMSType = _dbConnectionBar.SelectedDBMSType;
-            settings.ConnectionString = _dbConnectionBar.ConnectionString;
+            settings.SetConnectionString(_dbConnectionBar.ConnectionString);
             settings.Save();
         }
 
         #endregion
 
         #region Internal types
-        public class FormSettings : SettingsObject {
+        public class FormSettings : ConnectionFormSettings {
 
 			public DBMSType DBMSType { get; set; } = DBMSType.SQLServer;
 
 
-			public string ConnectionString { get; set; }
 
 			public string DataGenRadioBox { get; set; } = "_primingRadioButton";
 

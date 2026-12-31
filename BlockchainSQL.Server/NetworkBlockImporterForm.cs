@@ -48,7 +48,7 @@ namespace BlockchainSQL.Server {
 				_nodePortBox.Value = settings.NodePort;
 				_blocksPerBatchIntBox.Value = settings.BlocksPerBatch;
 				_dbConnectionBar.SelectedDBMSType = settings.DBMS;
-				_dbConnectionBar.ConnectionString = settings.ConnectionString;
+				_dbConnectionBar.ConnectionString = settings.GetConnectionString();
 			}
 		}
 
@@ -58,7 +58,7 @@ namespace BlockchainSQL.Server {
 			settings.NodePort = _nodePortBox.Value;
 			settings.BlocksPerBatch = _blocksPerBatchIntBox.Value;
 			settings.DBMS = _dbConnectionBar.SelectedDBMSType;
-			settings.ConnectionString = _dbConnectionBar.ConnectionString;
+			settings.SetConnectionString(_dbConnectionBar.ConnectionString);
 			settings.Save();
 		}
 
@@ -174,7 +174,7 @@ namespace BlockchainSQL.Server {
 
 	}
 
-	public class NetworkScannerFormSettings : SettingsObject {
+	public class NetworkScannerFormSettings : ConnectionFormSettings {
 
 		public string NodeIP { get; set; }
 		public int? NodePort { get; set; }
@@ -185,7 +185,6 @@ namespace BlockchainSQL.Server {
 		[DefaultValue(10)]
 		public int? BlocksPerBatch { get; set; }
 
-		public string ConnectionString { get; set; }
 
 	}
 
