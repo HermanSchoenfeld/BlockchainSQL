@@ -52,9 +52,24 @@ namespace BlockchainSQL.Web.Controllers {
 		}
 
 
+		/// <summary>Saves the web explorer's two database connections.</summary>
+		/// <remarks>
+		/// Until version 1.2 this accepted a post from anybody, at any time, so a stranger could point the explorer at databases of their
+		/// own. Now only the signed-in administrator changes the connections. Without a sign-in they can be set once, while none is set
+		/// yet, which is the first configuration of an explorer that the installation wizard did not configure.
+		/// </remarks>
 		[HttpPost]
 		[FormAction]
+		[ValidateAntiForgeryToken]
 		public async Task<ActionResult> ConfigureDatabases(ConfigureDatabaseFormInput model) {
+			// The connections of a configured explorer are the administrator's to change
+			if (DatabaseManager.IsConfigured && !(User.Identity?.IsAuthenticated ?? false))
+				return Json(new FormResult {
+					Result = false,
+					Message = "Sign in as the administrator to change the database connections.",
+					ResultType = FormResultType.ShowMessage
+				});
+
 			if (!ModelState.IsValid) {
 				return PartialView(model);
 			}
@@ -136,9 +151,10 @@ namespace BlockchainSQL.Web.Controllers {
 		}
 
 		[HttpPost]
+		[ValidateAntiForgeryToken]
 		public async Task<ActionResult> Auth(LoginForm form) {
 			try {
-				if ((form.Username, form.Password) == (SiteOptions.Value.AdminUsername, SiteOptions.Value.AdminPassword)) {
+				if (GlobalSettings.Get<WebSettings>().IsAdministrator(form.Username, form.Password)) {
 					await SignInAsync();
 					return RedirectToAction("Index", "Config");
 				} else {

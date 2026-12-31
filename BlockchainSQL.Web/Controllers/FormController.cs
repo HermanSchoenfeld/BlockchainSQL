@@ -8,9 +8,11 @@
 
 using System;
 using System.Threading.Tasks;
+using BlockchainSQL.Processing;
 using BlockchainSQL.Web.Models;
 using Microsoft.AspNetCore.Authentication;
 using Sphere10.Framework;
+using Sphere10.Framework.Application;
 using Sphere10.Framework.Web.AspNetCore.MVC;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -71,7 +73,8 @@ namespace BlockchainSQL.Web.Controllers {
 		[FormAction]
 		public async Task<ActionResult> Login(LoginForm form) {
 
-			if (form.Username == SiteOptions.Value.AdminUsername && form.Password == SiteOptions.Value.AdminPassword) {
+			// The administrator is the one the installation set. No name and password are shipped with the program.
+			if (GlobalSettings.Get<WebSettings>().IsAdministrator(form.Username, form.Password)) {
 				await SignInAsync();
 				return Json(new FormResult {
 					Result = true,

@@ -18,10 +18,6 @@ namespace BlockchainSQL.Web {
 
 		public bool ShowCompanyAboutPage { get; set; }
 
-		public string AdminUsername { get; set; }
-
-		public string AdminPassword { get; set; }
-
 		public string SMTPServer { get; set; }
 
 		public int SMTPPort { get; set; }
