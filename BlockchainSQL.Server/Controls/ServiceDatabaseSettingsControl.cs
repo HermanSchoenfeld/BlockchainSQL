@@ -74,47 +74,7 @@ namespace BlockchainSQL.Server {
 
 		private async Task<bool> GenerateDatabase(DatabaseGenerationDataPolicy dataPolicy, DBMSType dbmsType, string connectionString, string databaseName) {
 			using (_loadingCircle.BeginAnimationScope()) {
-				var dropExisting = false;
-				var createShell = false;
-				var createDatabase = false;
-				var schemaGenerator = BlockchainDatabase.NewDatabaseManager(dbmsType);
-				if (await Task.Run(() => schemaGenerator.DatabaseExists(connectionString))) {
-					switch (
-						await QuestionDialog.ShowAsync(
-							this,
-							SystemIconType.Warning,
-							"Database Already Exists",
-							"Database already exists. What would you like to do?",
-							"&Cancel", "&Overwrite", "&Append")
-						) {
-						case DialogExResult.Button1:
-							return false;
-						case DialogExResult.Button2:
-							dropExisting = true;
-							createShell = true;
-							createDatabase = true;
-							break;
-						case DialogExResult.Button3:
-							createDatabase = true;
-							break;
-					}
-				} else {
-					createShell = true;
-					createDatabase = true;
-				}
-
-				if (dropExisting)
-					await Task.Run(() => schemaGenerator.DropDatabase(connectionString));
-
-				if (createShell)
-					await Task.Run(() => schemaGenerator.CreateEmptyDatabase(connectionString));
-
-				if (createDatabase)
-					await Task.Run(() => schemaGenerator.CreateApplicationDatabase(connectionString, dataPolicy, databaseName));
-
-				await DialogEx.ShowAsync(this, "Success", "Database Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-				return true;
+				return await DatabaseGenerator.GenerateAsync(this, BlockchainDatabase.NewDatabaseManager(dbmsType), dataPolicy, connectionString, databaseName);
 			}
 		}
 

@@ -26,11 +26,14 @@ using Sphere10.Framework.Data.NHibernate;
 
 namespace BlockchainSQL.Web.DataAccess {
 
-	public class WebDatabaseManagerMSSQL : NHDatabaseManagerBase {
+	public class WebDatabaseManagerMSSQL : ApplicationDatabaseManagerBase {
 
 		public WebDatabaseManagerMSSQL()
 			: base(new MSSQLDatabaseManager()) {
 		}
+
+		/// <summary>SQL Server.</summary>
+		protected override DBMSType DBMSType => DBMSType.SQLServer;
 
 		protected override IDataGenerator CreateDataGenerator(ISessionFactory sessionFactory, string databaseName, DatabaseGenerationDataPolicy policy) 
 			=> policy switch {

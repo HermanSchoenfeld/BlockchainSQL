@@ -23,14 +23,18 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using BlockchainSQL.Web.DataAccess;
 
 
 namespace BlockchainSQL.DataAccess.NHibernate {
-	public class BlockchainSQLDatabaseManagerSqlite : NHDatabaseManagerBase {
+	public class BlockchainSQLDatabaseManagerSqlite : ApplicationDatabaseManagerBase {
 
 		public BlockchainSQLDatabaseManagerSqlite()
 			: base(new SqliteDatabaseManager()) {
 		}
+
+		/// <summary>Sqlite.</summary>
+		protected override DBMSType DBMSType => DBMSType.Sqlite;
 
 		protected override IDataGenerator CreateDataGenerator(ISessionFactory sessionFactory, string databaseName, DatabaseGenerationDataPolicy policy)
 			=> policy switch {

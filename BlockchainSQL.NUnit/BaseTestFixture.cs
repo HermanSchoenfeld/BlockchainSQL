@@ -65,6 +65,9 @@ namespace BlockchainSQL.NUnit
             return new UnitTestScope(dbmsType, _connectionStrings[dbmsType]);
         }
 
+        /// <summary>The connection string of the fixture's scratch database on an engine.</summary>
+        protected string GetConnectionString(DBMSType dbmsType) => _connectionStrings[dbmsType];
+
         protected static string CreateDatabase(DBMSType dbms) {
             switch (dbms) {
                 case DBMSType.SQLServer:
@@ -91,7 +94,16 @@ namespace BlockchainSQL.NUnit
             var connStringBuilder = new SqlConnectionStringBuilder(configuredConnection);
             connStringBuilder.InitialCatalog = dbName;
             var dbCreator = NewDatabaseManager(DBMSType.SQLServer);
-            Task.Run(() => dbCreator.CreateEmptyDatabase(connStringBuilder.ToString())).Wait();
+
+            // The optional data directory keeps the scratch database's files off the server's default drive
+            var dataDirectory = Environment.GetEnvironmentVariable("BLOCKCHAINSQL_TEST_SQLSERVER_DATA_DIRECTORY");
+            if (string.IsNullOrWhiteSpace(dataDirectory))
+                Task.Run(() => dbCreator.CreateEmptyDatabase(connStringBuilder.ToString())).Wait();
+            else
+                new MSSQLDAC(configuredConnection).ExecuteNonQuery(
+                    $"CREATE DATABASE [{dbName}] ON (NAME = '{dbName}', FILENAME = '{Path.Combine(dataDirectory, dbName + ".mdf")}') " +
+                    $"LOG ON (NAME = '{dbName}_log', FILENAME = '{Path.Combine(dataDirectory, dbName + ".ldf")}')"
+                );
             Task.Run(() => dbCreator.CreateApplicationDatabase(connStringBuilder.ToString(), DatabaseGenerationDataPolicy.PrimingData, dbName)).Wait();
             return connStringBuilder.ToString();
         }

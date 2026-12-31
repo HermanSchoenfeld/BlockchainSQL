@@ -22,11 +22,14 @@ using System.Threading.Tasks;
 using Sphere10.Framework.Data.NHibernate;
 
 namespace BlockchainSQL.Web.DataAccess {
-	public class WebDatabaseManagerSqlite : NHDatabaseManagerBase {
+	public class WebDatabaseManagerSqlite : ApplicationDatabaseManagerBase {
 
 		public WebDatabaseManagerSqlite()
 			: base(new SqliteDatabaseManager()) {
 		}
+
+		/// <summary>Sqlite.</summary>
+		protected override DBMSType DBMSType => DBMSType.Sqlite;
 
 		protected override FluentConfiguration GetFluentConfig(string connectionString)
 			=> Fluently

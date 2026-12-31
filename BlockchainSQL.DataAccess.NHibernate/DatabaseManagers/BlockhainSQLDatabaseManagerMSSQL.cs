@@ -16,14 +16,18 @@ using NHibernate.Tool.hbm2ddl;
 using Sphere10.Framework.Data;
 using BlockchainSQL.DataAccess.NHibernate.Mappings;
 using Sphere10.Framework.Data.NHibernate;
+using BlockchainSQL.Web.DataAccess;
 
 namespace BlockchainSQL.DataAccess.NHibernate {
 
-	public class BlockchainSQLDatabaseManagerMSSQL : NHDatabaseManagerBase {
+	public class BlockchainSQLDatabaseManagerMSSQL : ApplicationDatabaseManagerBase {
 
 		public BlockchainSQLDatabaseManagerMSSQL()
 			: base(new MSSQLDatabaseManager()) {
 		}
+
+		/// <summary>SQL Server.</summary>
+		protected override DBMSType DBMSType => DBMSType.SQLServer;
 
 		protected override IDataGenerator CreateDataGenerator(ISessionFactory sessionFactory, string databaseName, DatabaseGenerationDataPolicy policy)
 			=> policy switch {
