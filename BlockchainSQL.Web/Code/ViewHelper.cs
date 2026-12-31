@@ -7,9 +7,11 @@
 // This notice must not be removed when duplicating this file or its contents, in whole or in part.
 
 using System.Data;
+using System.Text.Encodings.Web;
 using BlockchainSQL.DataObjects;
 using BlockchainSQL.Processing;
 using BlockchainSQL.Web.Models;
+using Microsoft.AspNetCore.Html;
 using Sphere10.Framework.Web.AnimateCss;
 
 
@@ -142,9 +144,14 @@ namespace BlockchainSQL.Web.Code {
 			}
 		}
 
-		public static string PrintCell(DataColumn col, DataRow row) {
+		/// <summary>The markup of one cell of a query result: its text, and a search link around a hash or an address.</summary>
+		/// <remarks>
+		/// The text is HTML-encoded, because it is whatever the visitor's query returns. Until version 1.2 it was written as it was, so
+		/// a query that returned markup ran it in the browser of everybody who opened its saved link.
+		/// </remarks>
+		public static IHtmlContent PrintCell(DataColumn col, DataRow row) {
 			var cellData = row.ItemArray[col.Ordinal];
-			var cellString = Tools.Web.Html.Beautify(cellData);
+			var cellString = HtmlEncoder.Default.Encode(Tools.Web.Html.Beautify(cellData));
 			var colName = col.ColumnName?.ToLowerInvariant() ?? string.Empty;
 
 			if (cellData != null) {
@@ -159,7 +166,7 @@ namespace BlockchainSQL.Web.Code {
 					}
 				}
 			}
-			return cellString;
+			return new HtmlString(cellString);
 		}
 
 		public static string RandomEntryAnimationClass(AnimationDelay delay = AnimationDelay.Seconds_1_0) {

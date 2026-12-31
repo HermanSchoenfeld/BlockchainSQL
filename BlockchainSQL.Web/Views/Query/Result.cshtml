@@ -40,7 +40,7 @@
                     @foreach (DataRow row in Model.Result.Data.Rows) {
                         <tr>
                             @foreach (DataColumn col in Model.Result.Data.Columns) {
-                                <td style="font-size: small">@Html.Raw(ViewHelper.PrintCell(col, row))</td>
+                                <td style="font-size: small">@ViewHelper.PrintCell(col, row)</td>
                             }
                         </tr>
                     }
