@@ -108,14 +108,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: BlockchainSQL/global.json
-      # v1.2.0 was tagged before the two ASP.net Awesome libraries were in the repository; its web project
-      # expects them beside the repository folder. Later tags carry them and need nothing here.
-      - name: Give an older tag the libraries it expects beside the repository
-        shell: pwsh
-        run: |
-          if (-not (Test-Path BlockchainSQL/3rdParty)) {
-            Copy-Item head/3rdParty 3rdParty -Recurse
-          }
       - name: Build the portable download
         shell: pwsh
         run: |
@@ -126,7 +118,7 @@ jobs:
           $version = $env:TAG.TrimStart('v')
           $built = (Get-Item portable/bsql.exe).VersionInfo.FileVersion
           if (-not $built.StartsWith($version)) { throw "bsql.exe is version $built, the tag is $env:TAG." }
-          foreach ($file in 'web/BlockchainSQL.Web.dll', 'web/Omu.AwesomeMvc.dll', 'web/Omu.Awem.dll') {
+          foreach ($file in 'web/BlockchainSQL.Web.dll', 'web/wwwroot/js/site/controls.js', 'LICENSE', 'COPYRIGHT') {
             if (-not (Test-Path "portable/$file")) { throw "The portable build lacks $file." }
           }
           $zip = "blockchainsql-portable-$version.zip"
