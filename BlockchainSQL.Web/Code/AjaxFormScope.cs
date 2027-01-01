@@ -46,23 +46,23 @@ namespace BlockchainSQL.Web {
          $('#{0} :input[type=""submit""]').prop('disabled', false);
         $('#{0} .formLoadingImage').remove();
 	if (result.result){{
-		  if (result.resultType === ""redirect""){{
+		  if (result.resultType === ""{3}""){{
 			location.assign(result.url);
 			}}
-          if (result.resultType === ""message""){{
+          if (result.resultType === ""{4}""){{
 			var alertType = ""success"";
 	        var alertHeader = ""Okay!"";
 	        var alertIcon = ""fa fa-check""; 
 	        $(""#{1}"").replaceWith('<div id={1} class=""form-result alert alert-' + alertType+'""><strong><i class=""' + alertIcon + '""></i> ' + alertHeader + '</strong> ' + result.message + '</div>');				
 		  }}
-          if (result.resultType === ""replace_page""){{
+          if (result.resultType === ""{5}""){{
 var doc = document;			
 doc = doc.open(""text/html"");
 			doc.write(result.content);
 			doc.close();
 		  }}
 
-		if (result.resultType === ""replace_form""){{
+		if (result.resultType === ""{6}""){{
 			$(""#{0}"").replaceWith(result.content)
 }}		
 	else
@@ -131,7 +131,8 @@ else
 				_htmlHelper.EndForm();
 				Write(ResultDivHtml, _formResultID);
 				Write(BeforeSubmitJS.FormatWith(_formID, "/images/bx_loader.gif"));
-				Write(JsonSuccessJS.FormatWith(_formID, _formResultID, _resetOnSuccess));
+				// The answer names its type as the JSON options of Startup write the enum: by member name
+				Write(JsonSuccessJS.FormatWith(_formID, _formResultID, _resetOnSuccess, FormResultType.Redirect, FormResultType.ShowMessage, FormResultType.ReplacePage, FormResultType.ReplaceForm));
 			}
 		}
 
