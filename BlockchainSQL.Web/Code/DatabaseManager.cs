@@ -8,6 +8,7 @@
 
 using System;
 using System.Data;
+using System.Linq;
 using System.Threading.Tasks;
 using BlockchainSQL.DataAccess;
 using BlockchainSQL.Processing;
@@ -109,9 +110,27 @@ ORDER BY
 		public static DataCache DataCache { get; private set; }
 
 		public static void InitializeDatabases() {
-			InitializeWebAppDb();
-			InitializeBlockchainSqlDb();
+			var settings = GlobalSettings.Get<WebSettings>();
+			InitializeDatabases(settings.WebDBMSType, settings.WebDatabaseConnectionString, settings.BlockchainDatabaseConnectionString);
 		}
+
+		/// <summary>Loads both databases and serves them from now on. When either cannot be used this throws, and the explorer stays as it was.</summary>
+		public static void InitializeDatabases(DBMSType webDbmsType, string webConnectionString, string blockchainConnectionString) {
+			var sessionFactory = WebDatabase.CreateSessionFactory(webDbmsType, webConnectionString);
+			var dataCache = new DataCache();
+			dataCache.Load(sessionFactory);
+			var schema = new MSSQLDAC(blockchainConnectionString).ExecuteQuery(BlockchainSchemaQuery);
+
+			NhSessionFactory = sessionFactory;
+			DataCache = dataCache;
+			_webDbInitialized = true;
+			BlockchainSchema = schema;
+			_blockchainDbInitialized = true;
+		}
+
+		/// <summary>Whether a SQL Server database has the table, which tells a generated database from an empty or foreign one.</summary>
+		public static bool HasTable(string connectionString, string tableName)
+			=> new MSSQLDAC(connectionString).GetSchema().Tables.Any(table => table.Name == tableName);
 
 		public static DBBlockchainRepository GetBlockchainRepository() {
 			if (!IsConfigured)
@@ -141,22 +160,6 @@ ORDER BY
 				await Task.Run(() => databaseGenerator.CreateApplicationDatabase(connectionString, DatabaseGenerationDataPolicy.PrimingData, database));
 			}
 			return true;
-		}
-
-		private static void InitializeBlockchainSqlDb() {
-			var dac = new MSSQLDAC(GlobalSettings.Get<WebSettings>().BlockchainDatabaseConnectionString);
-			var schema = dac.ExecuteQuery(BlockchainSchemaQuery);
-			_blockchainDbInitialized = true;
-			BlockchainSchema = schema;
-		}
-
-		private static void InitializeWebAppDb() {
-			var dataCache = new DataCache();
-			var webSettings = GlobalSettings.Get<WebSettings>();
-			NhSessionFactory = WebDatabase.CreateSessionFactory(webSettings.WebDBMSType, webSettings.WebDatabaseConnectionString);
-			dataCache.Load(NhSessionFactory);
-			DataCache = dataCache;
-			_webDbInitialized = true;
 		}
 	}
 }

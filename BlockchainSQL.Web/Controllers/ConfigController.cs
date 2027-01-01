@@ -100,6 +100,8 @@ namespace BlockchainSQL.Web.Controllers {
 					} else {
 						result.AddError("Could not connect to the Web database, check connection details.");
 					}
+				else if (!DatabaseManager.HasTable(webConnectionString, "QueryCategory"))
+					result.AddError("The Web database has no web explorer tables. Generate it first.");
 
 				var blockchainValid = DatabaseManager.IsValidBlockchainDatabase(
 					DBMSType.SQLServer, 
@@ -113,7 +115,8 @@ namespace BlockchainSQL.Web.Controllers {
 
 				if (!blockchainValid) {
 					result.AddError("Could not connect to the BSQL database, check connection details.");
-				}
+				} else if (!DatabaseManager.HasTable(blockchainConnectionString, "Block"))
+					result.AddError("The BSQL database has no blockchain tables. Generate it first.");
 
 				if (result.IsFailure) {
 					return Json(new FormResult {
@@ -122,17 +125,16 @@ namespace BlockchainSQL.Web.Controllers {
 					});
 				}
 
-				var blockchainSettings = GlobalSettings.Get<WebSettings>();
-				blockchainSettings.BlockchainDatabaseConnectionString = blockchainConnectionString;
-				blockchainSettings.BlockchainDBMSType = DBMSType.SQLServer;
+				// Saved only once both databases work. Saved settings count as the first configuration, after which only the administrator
+				// can change them, so connections that do not work would lock everybody out of an explorer without an administrator.
+				DatabaseManager.InitializeDatabases(DBMSType.SQLServer, webConnectionString, blockchainConnectionString);
 
 				var webSettings = GlobalSettings.Get<WebSettings>();
+				webSettings.BlockchainDBMSType = DBMSType.SQLServer;
+				webSettings.BlockchainDatabaseConnectionString = blockchainConnectionString;
 				webSettings.WebDBMSType = DBMSType.SQLServer;
 				webSettings.WebDatabaseConnectionString = webConnectionString;
-
-				blockchainSettings.Save();
 				webSettings.Save();
-				DatabaseManager.InitializeDatabases();
 
 				return Json(new FormResult {
 					Result = true,
