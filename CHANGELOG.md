@@ -5,7 +5,19 @@ All notable changes to BlockchainSQL Server are recorded here, newest first.
 ## After 1.2.0
 
 - **Continuous integration.** GitHub builds and tests every push and publishes the portable download as the release of a version tag. See the README.
-- The two proprietary ASP.net Awesome libraries are kept in the repository under `3rdParty`, so the web explorer builds as checked out. They stay proprietary and outside the GPL.
+- **The web explorer's grids, popup and forms are our own code.** They look and behave as before. The two proprietary ASP.net Awesome libraries, their scripts, styles and pictures are no longer part of the source, so the web explorer holds no proprietary code. The README describes the new parts.
+- The portable download includes the license (`LICENSE` and `COPYRIGHT`), which the 1.2.0 download lacks.
+
+### Different from 1.2.0 in the web explorer
+
+| Case | 1.2.0 | Now |
+|------|-------|-----|
+| Sorting a block's transactions by TXID, or a transaction's inputs and outputs by payer, payer type or payee | The server failed and the page stayed behind its loading screen until it was reloaded | Sorted |
+| Saving the configuration form again after it was refused | Refused, and the button stayed disabled until the page was reloaded | Sent again |
+| The server cannot return a page of rows | The page stayed behind its loading screen until it was reloaded | The rows stay, and the grid says that the new ones could not be loaded |
+| Sorting the list of blocks by reward | The server failed, with the same loading screen | Sorted, the newest block first among equal rewards |
+| Signing in, signing out and saving the configuration | It worked, but the page stayed as it was and said nothing | Signing in opens the configuration, signing out the query page, saving the explorer |
+| The bottom of every page | A stray `;` | Nothing |
 
 ## 1.2.0 (31 December 2026)
 
@@ -49,7 +61,7 @@ Published as `blockchainsql-portable-1.2.0.zip` on the GitHub release of the tag
 - A query that starts with `WITH` is refused. Write it with a derived table in `FROM`.
 - The removal of the service's registration after a failed start is verified by reading the code only. Windows reports a failed start to the installer only when the program never answers the service manager, which could not be brought about in a test installation. If an installation fails and the service is still listed, remove it with `sc delete "BlockchainSQL Server"` from an administrator prompt.
 - When a command such as `bsql web-admin` or `bsql install` cannot use the console it was started from, it now runs without one, so it may print nothing there. Its result is in `installer.log`, and its exit code is 0 on success. This guard (`CommandPromptAttachment`) is temporary: the cause is in the Sphere10 Framework, and the guard goes when BlockchainSQL builds on a Framework that has the fix.
-- The web explorer needs two proprietary ASP.net Awesome libraries that are not in this repository. See the README.
+- The web explorer needs two proprietary ASP.net Awesome libraries. Later versions do not.
 
 ## 1.1.0 (3 June 2023)
 

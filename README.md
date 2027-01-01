@@ -162,17 +162,31 @@ The Windows program has its own three rules.
 | Query whose final `ORDER BY` contains `*/` in a text value | Ended the paging statement's comment early, which ran the rest as SQL | Paged by that `ORDER BY` as written. A query without a final `ORDER BY` is paged in no particular order, as before |
 | `--install` with `--web_admin` but no `--web_admin_hash`, or the reverse | Parameters did not exist | Refused before anything is installed |
 
-## Third-party libraries that are not open source
+## The web explorer's controls
 
-The web explorer's pages use two libraries of the ASP.net Awesome product, `Omu.AwesomeMvc.dll` and `Omu.Awem.dll`. They are proprietary. The two files are kept in this repository under `3rdParty` so that it builds as checked out, but the GPL does not cover them, and each developer or organisation that builds or distributes the web explorer needs their own license from the vendor at [aspnetawesome.com](https://www.aspnetawesome.com).
+The web explorer's grids, column chooser, popup and forms are part of this repository and under the same license as the rest. Up to the tag `v1.2.0` they came from two proprietary libraries of the ASP.net Awesome product, which are no longer used or needed.
 
-`BlockchainSQL.Web.csproj` takes both files from `3rdParty/AwesomeMvc.5.5/bin/Core/netstandard2.0`. Up to the tag `v1.2.0` it expected them beside the repository, in `../3rdParty`. The server, the scanner and every other project build and run without them.
+| Part | Where | What it does |
+|------|-------|--------------|
+| `DataGrid`, `DataGridColumn`, `DataGridDetail` | `BlockchainSQL.Web/Code/Controls` | A view declares a grid with `@(new DataGrid { ... })`: its address, page size, columns and the panel that opens below a row |
+| `DataGridRequest`, `DataGridPage`, `DataGridRow` | `BlockchainSQL.Web/Code/Controls` | What the browser asks for (page and order) and what `GridController` answers |
+| `RemotePopup` | `BlockchainSQL.Web/Code/Controls` | A window inside the page. An element with `data-popup-open="ID"` opens it |
+| `AjaxFormScope` | `BlockchainSQL.Web/Code` | A form that is sent without leaving the page, through `Html.BeginAjaxForm` |
+| `controls.js`, `controls.css` | `BlockchainSQL.Web/wwwroot` | The behaviour and the look of all of them. They need jQuery, which the page already loads |
+
+How a grid behaves:
+
+- A click on a header sorts ascending, the next one descending, the third takes the order back. Where a grid allows several columns, they count in the order they were clicked.
+- The rows of a paged grid are sorted and cut by the database. A grid without pages, such as the inputs of a transaction, is sorted in `DataGridPage.FromAll`, by the row's own value and, for a column that exists only for display, by what it shows.
+- The right edge of a header can be dragged. The other columns share the room that is left, and the grid scrolls sideways when their minimum widths no longer fit.
+- The list of blocks remembers its page, order and columns until the browser is closed.
+- A cell shows the value from the server as markup, since some values are links. Whatever a mapper in `JSONMappers` returns must therefore be safe to show.
 
 ## Continuous integration and releases
 
 The workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) runs on every push and pull request. It builds `BlockchainSQL.Packages.sln` on the released Framework packages and runs the tests against SQL Server LocalDB. The install wizard's tests open windows and are left out; run them on a desktop.
 
-A version tag (`v1.2.0`) is published by the same workflow: it checks out the tag, runs `Build-Portable.ps1`, checks that `bsql.exe` carries the tag's version, packs `blockchainsql-portable-<version>.zip` and creates the GitHub release with the zip as its asset and its SHA-256 in the text. The release text is `.github/release-notes/<tag>.md` when that file exists. A push to master publishes the newest version tag when it has no release yet, so a failed release is repeated by the next push. A release that exists is never replaced.
+A version tag (`v1.2.0`) is published by the same workflow: it checks out the tag, runs `Build-Portable.ps1`, checks that `bsql.exe` carries the tag's version and that the license files are included, packs `blockchainsql-portable-<version>.zip` and creates the GitHub release with the zip as its asset and its SHA-256 in the text. The release text is `.github/release-notes/<tag>.md` when that file exists. A push to master publishes the newest version tag when it has no release yet, so a failed release is repeated by the next push. A release that exists is never replaced.
 
 ## Project Structure
 
@@ -220,8 +234,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
 ## License
 
 This project is licensed under the **GNU GPL v3.0** (or later).
-
-The two ASP.net Awesome libraries the web explorer needs are proprietary and are not covered by this license. See [Third-party libraries that are not open source](#third-party-libraries-that-are-not-open-source).
 
 - See [`LICENSE`](LICENSE)
 - Copyright details: [`COPYRIGHT`](COPYRIGHT)
