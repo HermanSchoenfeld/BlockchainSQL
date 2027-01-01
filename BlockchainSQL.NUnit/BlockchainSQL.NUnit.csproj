@@ -13,6 +13,7 @@
 		<ProjectReference Include="..\BlockchainSQL.DataObjects\BlockchainSQL.DataObjects.csproj" />
 		<ProjectReference Include="..\BlockchainSQL.Processing\BlockchainSQL.Processing.csproj" />
 		<ProjectReference Include="..\BlockchainSQL.Server\BlockchainSQL.Server.csproj" />
+		<ProjectReference Include="..\BlockchainSQL.Web\BlockchainSQL.Web.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<Sphere10Library Include="Sphere10.Framework.CryptoEx" />

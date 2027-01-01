@@ -9,7 +9,7 @@
 using Sphere10.Framework.Web.AspNetCore.MVC;
 
 namespace BlockchainSQL.Web.Models {
-	public class LogoutForm : AweFormModelBase {
+	public class LogoutForm : AjaxFormModelBase {
 
 		public override string FormName => "Logout";
 	}

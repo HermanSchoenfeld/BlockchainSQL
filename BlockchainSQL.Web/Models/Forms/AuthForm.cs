@@ -10,7 +10,7 @@ using System.ComponentModel.DataAnnotations;
 using Sphere10.Framework.Web.AspNetCore.MVC;
 
 namespace BlockchainSQL.Web.Models {
-	public class LoginForm : AweFormModelBase {
+	public class LoginForm : AjaxFormModelBase {
 
 		[Required] 
 		public string Username { get; set; }

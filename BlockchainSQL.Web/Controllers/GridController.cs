@@ -1,159 +1,44 @@
 // Copyright (c) Herman Schoenfeld 2018 - Present. All rights reserved. (https://sphere10.com/products/blockchainsql)
 // Author: Herman Schoenfeld <herman@sphere10.com>
 //
-// Distributed under the GPLv3 software license, see the accompanying file LICENSE 
+// Distributed under the GPLv3 software license, see the accompanying file LICENSE
 // or visit https://github.com/HermanSchoenfeld/blockchainsql/blob/master/LICENSE
 //
 // This notice must not be removed when duplicating this file or its contents, in whole or in part.
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using BlockchainSQL.Web.Code;
-using Omu.AwesomeMvc;
 using Sphere10.Framework;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BlockchainSQL.Web.Controllers {
+	/// <summary>Returns the rows of the explorer's grids.</summary>
 	public class GridController : BaseController {
-        // GET: LatestBlocksGrid
-        public async Task<ActionResult> Blocks(GridParams gridParams) {
+
+		/// <summary>A page of blocks, the newest first unless the visitor chose an order.</summary>
+		public async Task<ActionResult> Blocks(DataGridRequest request) {
 			var repo = DatabaseManager.GetBlockchainRepository();
-            var model = await BuildGridModel(
-                gridParams,
-                repo.GetBlocks,
-                repo.GetBlockCount,
-                defaultSortOption: new SortOption("ID", SortDirection.Descending),
-                map: JSONMappers.MapBlock,
-                key: "ID"
-            );
-            return Json(model);
-        }
+			var blocks = await repo.GetBlocks(request.Page - 1, request.PageSize, request.GetSortOptions(new SortOption("ID", SortDirection.Descending)));
+			return Json(DataGridPage.FromPage(request, blocks, await repo.GetBlockCount(), JSONMappers.MapBlock));
+		}
 
+		/// <summary>A page of a block's transactions, in block order unless the visitor chose an order.</summary>
+		public async Task<ActionResult> BlockTransactions(string hash, DataGridRequest request) {
+			var repo = DatabaseManager.GetBlockchainRepository();
+			var transactions = await repo.GetBlockTransactions(hash, request.Page - 1, request.PageSize, request.GetSortOptions(new SortOption("Index", SortDirection.Ascending)));
+			return Json(DataGridPage.FromPage(request, transactions, (int)(await repo.GetBlock(hash)).TransactionCount, JSONMappers.MapTransaction));
+		}
 
-        public async Task<ActionResult> BlockTransactions(string hash, GridParams gridParams) {
-            //gridParams.Paging = false;
-            var repo = DatabaseManager.GetBlockchainRepository();
-            var model = await BuildGridModel(
-                gridParams,
-                (page, pageSize, sortOptions) => repo.GetBlockTransactions(hash, page, pageSize, sortOptions),
-                async () => (int)(await repo.GetBlock(hash)).TransactionCount,
-                defaultSortOption: new SortOption("Index", SortDirection.Ascending),
-                map: JSONMappers.MapTransaction
-            );
-            return Json(model);
-        }
+		/// <summary>All inputs of a transaction.</summary>
+		public async Task<ActionResult> TransactionInputs(string txid, DataGridRequest request) {
+			var inputs = await DatabaseManager.GetBlockchainRepository().GetTransactionInputs(txid);
+			return Json(DataGridPage.FromAll(inputs, request.GetSortOptions(new SortOption("Index", SortDirection.Ascending)), JSONMappers.MapTransactionInput, input => input.ID));
+		}
 
-
-        public async Task<ActionResult> TransactionInputs(string txid, GridParams gridParams) {
-            gridParams.Paging = false;
-            var repo = DatabaseManager.GetBlockchainRepository();
-            var model = await BuildGridModel(
-                gridParams,
-                (page, pageSize, sortOptions) => repo.GetTransactionInputs(txid),
-                defaultSortOption: new SortOption("Index", SortDirection.Ascending),
-                key: "ScriptId",
-                map: JSONMappers.MapTransactionInput
-            );
-            gridParams.Paging = false;
-            gridParams.Page = -1;
-            return Json(model);
-        }
-
-
-        public async Task<ActionResult> TransactionOutputs(string txid, GridParams gridParams) {
-            gridParams.Paging = false;
-            var repo = DatabaseManager.GetBlockchainRepository();
-            var model = await BuildGridModel(
-                gridParams,
-                (page, pageSize, sortOptions) => repo.GetTransactionOutputs(txid),
-                defaultSortOption: new SortOption("Index", SortDirection.Ascending),
-                key: "ScriptId",
-                map: JSONMappers.MapTransactionOutput
-            );
-            gridParams.Paging = false;
-            gridParams.Page = -1;
-            return Json(model);
-        }
-
-        private Task<GridModelDto<T>> BuildGridModel<T>(
-            GridParams gridParams,
-            Func<int, int, SortOption[], Task< IEnumerable<T>>> itemFetchFunc,
-            Func<Task<int>> itemCountFunc = null,
-            SortOption defaultSortOption = null,
-            Func<T, object> map = null,
-            string key = null) {
-            return Task.Run(
-                () => BuildGridModel(
-                    gridParams, 
-                    (x, y, z) => itemFetchFunc(x,y,z).ResultSafe(),
-                    () => itemCountFunc().ResultSafe(),
-                    defaultSortOption,
-                    map,
-                    key
-                )
-            );
-        }
-
-        private GridModelDto<T> BuildGridModel<T>(
-            GridParams gridParams,
-            Func<int, int, SortOption[], IEnumerable<T>> itemFetchFunc,
-            Func<int> itemCountFunc = null,
-            SortOption defaultSortOption = null,
-            Func<T, object> map = null,
-            string key = null) {
-            const int defaultGridPageSize = 10;
-            int page, pageSize;
-            try {
-                if (gridParams.Paging) {
-                    page = gridParams.Page - 1;
-                    pageSize = gridParams.PageSize.Value;
-                } else {
-                    page = 0;
-                    pageSize = int.MaxValue;
-                }
-                var sortNames = gridParams.SortNames ?? new string[0];
-                var sortDirs = gridParams.SortDirections ?? new string[0];
-                var sortColumns = sortNames.Zip(sortDirs, (n, d) => new SortOption(n, ParseSortDirection(d))).ToArray();
-                if (sortColumns.Length == 0 && defaultSortOption != null)
-                    sortColumns = new[] {defaultSortOption};
-
-                var results = itemFetchFunc(page, pageSize, sortColumns).ToArray();
-
-                if (gridParams.Paging) {
-                    gridParams.Page = 1; // repo already offset data in query
-                } 
-                var gridModelBuilder = new GridModelBuilder<T>(results.AsQueryable(), gridParams) {
-                    Map = map,
-                    Key = key
-                };
-                gridModelBuilder.DefaultKeySort = Sort.None;
-                var gridModel = gridModelBuilder.BuildModel();
-
-                // update grid model for client
-                if (gridParams.Paging) {
-                    gridModel.Page = page + 1;
-                    var blockCount = itemCountFunc?.Invoke() ?? results.Length;
-                    gridModel.PageCount = (int) Math.Ceiling((float) blockCount/pageSize);
-                }
-	            return gridModel.ToDto();
-            } catch (Exception error) {
-                var xxx = error.ToDiagnosticString();
-                throw;
-            }
-        }
-
-        private SortDirection ParseSortDirection(string mvcAwesomeSortDirectionString) {
-            //  0 = none, 1 = asc, 2 = desc
-            switch (mvcAwesomeSortDirectionString.ToUpperInvariant()) {
-                case "ASC":
-                    return SortDirection.Ascending;
-                case "DESC":
-                    return SortDirection.Descending;
-                default:
-                    return SortDirection.None;
-            }
-        }
-    }
+		/// <summary>All outputs of a transaction.</summary>
+		public async Task<ActionResult> TransactionOutputs(string txid, DataGridRequest request) {
+			var outputs = await DatabaseManager.GetBlockchainRepository().GetTransactionOutputs(txid);
+			return Json(DataGridPage.FromAll(outputs, request.GetSortOptions(new SortOption("Index", SortDirection.Ascending)), JSONMappers.MapTransactionOutput, output => output.ScriptId));
+		}
+	}
 }

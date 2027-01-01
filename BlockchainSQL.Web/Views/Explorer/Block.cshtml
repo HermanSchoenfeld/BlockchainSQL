@@ -69,109 +69,28 @@
 
             <div class="col-xs-12">
                 <h2>Transactions</h2>
-                @(Html.Awe()
-                    .Grid("BlockTransactionsGrid")
-                    .Height(0)
-                    .Mod(x => x.MiniPager())
-                    .Mod(x => x.PageInfo())
-                    .Mod(x => x.PageSize())
-                    .Mod(x => x.ColumnsSelector())
-                    .Url(Url.Action("BlockTransactions", "Grid", new {
-                        hash = BitcoinProtocolHelper.BytesToString(Model.Hash)
-                    }))
-                    .Groupable(false)
-                    .Selectable(SelectionType.Single)
-                    .Columns(
-                        new Column {
-                            Name = "Index",
-                            Sortable = true,
-                            Header = "Index",
-                            Hidden = false,
-                            Resizable = true,
-                            Width = 50,
-                            MinWidth = 50
-                        },
-                        new Column {
-                            Name = "txid",
-                            Sortable = true,
-                            Header = "TXID",
-                            Hidden = false,
-                            Resizable = true,
-                            Width = 560,
-                            MinWidth = 560
-                        },
-                        new Column {
-                            Name = "InputCount",
-                            Sortable = true,
-                            Header = "Inputs",
-                            Hidden = true,
-                            Resizable = true,
-                            Width = 100,
-                            MinWidth = 100
-                        },
-                        new Column {
-                            Name = "InputsBTC",
-                            Sortable = true,
-                            Header = "Inputs (฿)",
-                            Hidden = true,
-                            Resizable = true,
-                            Width = 100
-                        },
-                        new Column {
-                            Name = "OutputCount",
-                            Sortable = true,
-                            Header = "Outputs",
-                            Hidden = true,
-                            Resizable = true,
-                            Width = 100,
-                            MinWidth = 100
-                        },
-                        new Column {
-                            Name = "OutputsBTC",
-                            Sortable = true,
-                            Header = "Outputs (฿)",
-                            Hidden = false,
-                            Resizable = true,
-                            Width = 100
-                        },
-                        new Column {
-                            Name = "FeeBTC",
-                            Sortable = true,
-                            Header = "Fee (฿)",
-                            Hidden = false,
-                            Resizable = true,
-                            Width = 100
-                        },
-                        new Column {
-                            Name = "LockTime",
-                            Sortable = true,
-                            Header = "Lock Time",
-                            Hidden = true,
-                            Resizable = true,
-                            Width = 100,
-                            MinWidth = 100
-                        },
-                        new Column {
-                            Name = "Version",
-                            Sortable = true,
-                            Header = "Version",
-                            Hidden = true,
-                            Resizable = true,
-                            Width = 80
-                        }
-                    )
-                    )
+                @(new DataGrid {
+                    ID = "BlockTransactionsGrid",
+                    Url = Url.Action("BlockTransactions", "Grid", new { hash = BitcoinProtocolHelper.BytesToString(Model.Hash) }),
+                    Selectable = true,
+                    MultipleSort = true,
+                    Columns = [
+                        new DataGridColumn { Name = "Index", Sortable = true, Header = "Index", Resizable = true, Width = 50, MinWidth = 50 },
+                        new DataGridColumn { Name = "txid", Sortable = true, Header = "TXID", Resizable = true, Width = 560, MinWidth = 560 },
+                        new DataGridColumn { Name = "InputCount", Sortable = true, Header = "Inputs", Hidden = true, Resizable = true, Width = 100, MinWidth = 100 },
+                        new DataGridColumn { Name = "InputsBTC", Sortable = true, Header = "Inputs (฿)", Hidden = true, Resizable = true, Width = 100 },
+                        new DataGridColumn { Name = "OutputCount", Sortable = true, Header = "Outputs", Hidden = true, Resizable = true, Width = 100, MinWidth = 100 },
+                        new DataGridColumn { Name = "OutputsBTC", Sortable = true, Header = "Outputs (฿)", Resizable = true, Width = 100 },
+                        new DataGridColumn { Name = "FeeBTC", Sortable = true, Header = "Fee (฿)", Resizable = true, Width = 100 },
+                        new DataGridColumn { Name = "LockTime", Sortable = true, Header = "Lock Time", Hidden = true, Resizable = true, Width = 100, MinWidth = 100 },
+                        new DataGridColumn { Name = "Version", Sortable = true, Header = "Version", Hidden = true, Resizable = true, Width = 80 }
+                    ]
+                })
                 <script>
                     $(function () {
-                        $('#BlockTransactionsGrid')
-                            .on('aweselect', function () {
-                                var selectedItems = $('#BlockTransactionsGrid').data('api').getSelection();
-                                console.log(selectedItems);
-                                if (selectedItems.length > 0) {
-                                    var selectedItem = selectedItems[0];
-                                    window.location = "/explorer/transaction/" + selectedItem.txid;
-                                }
-                            });
+                        $('#BlockTransactionsGrid').on('rowselected', function (event, row) {
+                            window.location = "/explorer/transaction/" + row.txid;
+                        });
                     });
                 </script>
             </div>

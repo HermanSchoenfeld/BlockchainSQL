@@ -23,7 +23,7 @@
         <script src="@Url.Content("~/js/site/codemirror.js")"></script>
         <script src="@Url.Content("~/js/site/sql.js")"></script>
     }
-    <link href="@Url.Content("~/themes/gui3/AwesomeMvc.css")" rel="stylesheet" type="text/css"/>
+    <link href="@Url.Content("~/css/controls.css")" rel="stylesheet" type="text/css"/>
 </head>
 
 @if (ViewBag.ShowLoading) {
@@ -51,17 +51,13 @@
 <script src="@Url.Content("~/js/site/vendors.js")"></script>
 <script src="@Url.Content("~/js/site/app.js")" type="text/javascript"></script>
 <script src="@Url.Content("~/js/site/app_init.js")"></script>
-<script src="@Url.Content("~/js/site/AwesomeMvc.js")" type="text/javascript"></script>
-<script src="@Url.Content("~/js/site/utils.js")" type="text/javascript"></script>
-<script src="@Url.Content("~/js/site/awem.js")" type="text/javascript"></script>
+<script src="@Url.Content("~/js/site/controls.js")"></script>
 
 <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
 <!--[if lt IE 9]>
     <script src="/js/site/html5shiv.min.js"></script>
     <script src="/js/site/respond.min.js"></script>
 <![endif]-->
-
-@Html.Awe().Init();
 
 </body>
 

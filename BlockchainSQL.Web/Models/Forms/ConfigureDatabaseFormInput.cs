@@ -9,7 +9,7 @@
 using Sphere10.Framework.Web.AspNetCore.MVC;
 
 namespace BlockchainSQL.Web.Models {
-	public class ConfigureDatabaseFormInput : AweFormModelBase {
+	public class ConfigureDatabaseFormInput : AjaxFormModelBase {
 		public override string FormName => "ConfigureDatabases";
 
 		public ConfigureBlockchainDbFormModel BlockchainDbModel { get; init; } = new ();

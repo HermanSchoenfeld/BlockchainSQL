@@ -20,7 +20,7 @@
             <span><b>SQL</b></span>
             <button id="executeButton" class="button button-small button-plain button-border button-circle margin-left-10 tooltip-target" data-toggle="tooltip" data-placement="bottom" title="Execute SQL Query"><i class="fa fa-play no-margin"></i></button>
             <button id="saveButton" class="button button-small button-plain button-border button-circle margin-left-10 tooltip-target" data-toggle="tooltip" data-placement="bottom" title="Save SQL Query"><i class="fa fa-save no-margin"></i></button>
-            <button id="loadButton" class="button button-small button-plain button-border margin-left-10" type="button" onclick='awe.open("templatePopup")'><i class="fa fa-code"></i>Load Query</button>
+            <button id="loadButton" class="button button-small button-plain button-border margin-left-10" type="button" data-popup-open="templatePopup"><i class="fa fa-code"></i>Load Query</button>
             
         </div>
         <div class="panel">
@@ -59,12 +59,13 @@
     </div>
 </div>
 
-@(Html.Awe().InitPopup()
-        .Name("templatePopup")
-        .Url(Url.Action("LoadTemplate", "Query"))
-        .Title("Select SQL Query Template")
-        .Width(500)
-        .Height(450))
+@(new RemotePopup {
+    ID = "templatePopup",
+    Url = Url.Action("LoadTemplate", "Query"),
+    Title = "Select SQL Query Template",
+    Width = 500,
+    Height = 450
+})
 
 <script language="javascript">
     var myCodeMirror = CodeMirror.fromTextArea(

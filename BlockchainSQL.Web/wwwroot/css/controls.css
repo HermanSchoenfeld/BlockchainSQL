@@ -1,0 +1,493 @@
+/*
+ * Copyright (c) Herman Schoenfeld 2018 - Present. All rights reserved. (https://sphere10.com/products/blockchainsql)
+ * Author: Herman Schoenfeld <herman@sphere10.com>
+ *
+ * Distributed under the GPLv3 software license, see the accompanying file LICENSE
+ * or visit https://github.com/HermanSchoenfeld/blockchainsql/blob/master/LICENSE
+ *
+ * This notice must not be removed when duplicating this file or its contents, in whole or in part.
+ *
+ * The look of the web explorer's controls (js/site/controls.js). The page's text size is 14px, so 1em is 14px here.
+ */
+
+/* ---- Grid */
+
+.bs-grid {
+	position: relative;
+	background: #fafafa;
+	border: 1px solid #dcdcdc;
+	border-radius: 2px;
+}
+
+/* Only the grid's own two tables. The panel below a row may hold tables of its own. */
+.bs-grid-inner > table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+}
+
+.bs-grid-inner {
+	position: relative;
+}
+
+.bs-grid-header {
+	overflow: hidden;
+	color: #333;
+	background: #f8f8f8 linear-gradient(#fcfcfc, #f8f8f8);
+	border-bottom: 1px solid #ccc;
+	user-select: none;
+}
+
+.bs-grid-header td {
+	padding: 0;
+	overflow: hidden;
+	text-align: left;
+	vertical-align: middle;
+	border-right: 1px solid #dcdcdc;
+}
+
+.bs-grid-header td:last-child {
+	border-right: none;
+}
+
+.bs-grid-title {
+	min-height: 2.45em;
+	padding: .3em .3em .3em .7em;
+	font-weight: 600;
+	line-height: 26px;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+.bs-sortable {
+	cursor: pointer;
+}
+
+.bs-sort-icon {
+	position: relative;
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	vertical-align: middle;
+}
+
+.bs-asc .bs-sort-icon::after,
+.bs-desc .bs-sort-icon::after {
+	content: '';
+	position: absolute;
+	top: 6px;
+	left: 4px;
+	border: 4px solid transparent;
+}
+
+.bs-asc .bs-sort-icon::after {
+	border-top-width: 0;
+	border-bottom-color: #555;
+}
+
+.bs-desc .bs-sort-icon::after {
+	border-bottom-width: 0;
+	border-top-color: #555;
+}
+
+.bs-handle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 10px;
+	cursor: col-resize;
+	touch-action: none;
+}
+
+.bs-grid-content {
+	position: relative;
+}
+
+.bs-grid-scroller {
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+.bs-row {
+	background: #fff;
+}
+
+.bs-alternate {
+	background: #f4f9f9;
+}
+
+.bs-row > td {
+	padding: .4em .7em;
+	overflow: hidden;
+	line-height: 1.7em;
+	text-overflow: ellipsis;
+	vertical-align: middle;
+	border-right: 1px solid #dcdcdc;
+	border-bottom: 1px solid #e5e5e5;
+}
+
+.bs-row > td:last-child {
+	border-right: none;
+}
+
+.bs-selectable {
+	cursor: pointer;
+}
+
+.bs-row.bs-selected {
+	background: #ffffa0;
+}
+
+.bs-selectable:hover {
+	outline: 1px solid #ffd700;
+	outline-offset: -1px;
+}
+
+.bs-detail {
+	padding: 0;
+	background: #fff;
+	border-bottom: 1px solid #e5e5e5;
+}
+
+/* Tables inside the panel keep fixed columns and end with a line */
+.bs-detail table {
+	table-layout: fixed;
+}
+
+.bs-detail td {
+	border-bottom: 1px solid #e5e5e5;
+}
+
+.bs-detail-wait {
+	position: relative;
+	height: 150px;
+}
+
+/* ---- Footer of the grid */
+
+.bs-grid-footer {
+	overflow: hidden;
+	padding: 0 .3em;
+	line-height: 2.2em;
+	border-top: 1px solid #ccc;
+}
+
+.bs-button {
+	position: relative;
+	min-width: 2.5em;
+	height: 2.3em;
+	margin: .2em .2em .2em 0;
+	padding: 0 .9em;
+	color: #333;
+	line-height: 2.2em;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, .1);
+	vertical-align: middle;
+	background: transparent;
+	border: none;
+	border-radius: 3px;
+	outline: none;
+	transition: box-shadow .28s cubic-bezier(.4, 0, .2, 1);
+	user-select: none;
+}
+
+.bs-button:hover {
+	box-shadow: 0 1px 1px rgba(0, 0, 0, .1);
+}
+
+.bs-button:focus {
+	box-shadow: 0 6px 10px rgba(0, 0, 0, .14), 0 1px 18px rgba(0, 0, 0, .12), 0 3px 5px -1px rgba(0, 0, 0, .2);
+}
+
+.bs-button.bs-selected {
+	background: #e9e9e9;
+	border: 1px solid #c5c5c5;
+	box-shadow: inset 0 0 1px rgba(0, 0, 0, .2);
+}
+
+.bs-button:disabled {
+	cursor: default;
+	box-shadow: none;
+}
+
+.bs-reload-box {
+	position: relative;
+	display: inline-block;
+	width: 70px;
+	vertical-align: middle;
+}
+
+.bs-reload {
+	margin-right: .1em;
+}
+
+.bs-reload-icon {
+	display: inline-block;
+	width: 11px;
+	height: 16px;
+	vertical-align: middle;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 16' fill='none' stroke='%23444' stroke-width='1.4'%3E%3Cpath d='M5 3.6H7.2A2.6 2.6 0 0 1 9.6 6.2V8.6A2.2 2.2 0 0 1 8.6 10.4M6 11.4H3.8A2.6 2.6 0 0 1 1.4 8.8V6.4A2.2 2.2 0 0 1 2.4 4.6'/%3E%3Cpath d='M6.8 1.3 4.5 3.6 6.8 5.9M4.2 9.1 6.5 11.4 4.2 13.7' stroke-width='1.2'/%3E%3C/svg%3E") center no-repeat;
+}
+
+/* Two bars beside the reload button while rows are on their way */
+.bs-busy-bars {
+	display: none;
+	position: absolute;
+	top: 9px;
+	left: 45px;
+	width: 11px;
+	height: 12px;
+	background: linear-gradient(#a9bcd6, #a9bcd6) 0 0 / 4px 100% no-repeat, linear-gradient(#6f8fbd, #6f8fbd) 100% 0 / 4px 100% no-repeat;
+	animation: bs-blink .8s linear infinite alternate;
+}
+
+.bs-loading .bs-busy-bars {
+	display: block;
+}
+
+.bs-pager {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.bs-gap {
+	white-space: pre;
+}
+
+.bs-arrow {
+	display: inline-block;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 8px;
+	height: 8px;
+	margin: -4px 0 0 -2px;
+	border: solid #333;
+	border-width: 2px 0 0 2px;
+	transform: rotate(-45deg);
+}
+
+.bs-arrow.bs-right {
+	margin-left: -6px;
+	transform: rotate(135deg);
+}
+
+.bs-arrow.bs-double {
+	margin-left: -6px;
+}
+
+.bs-arrow.bs-right.bs-double {
+	margin-left: -2px;
+}
+
+/* The second arrow of a pair stands 7px along the page, which is diagonal inside the rotated first one */
+.bs-arrow.bs-double::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 8px;
+	height: 8px;
+	border: inherit;
+}
+
+.bs-button:disabled .bs-arrow {
+	border-color: #dcdcdc;
+}
+
+.bs-choose {
+	float: right;
+	width: 41.6px;
+	margin-right: 0;
+	padding: 0;
+	font-size: inherit;
+}
+
+.bs-choose:focus {
+	box-shadow: none;
+}
+
+.bs-choose.bs-open {
+	box-shadow: inset 0 0 0 1.5px #e59700;
+}
+
+.bs-choose i {
+	display: inline-block;
+	width: 5.3px;
+	height: 5.3px;
+	margin: -2px 1px 0;
+	vertical-align: middle;
+	background: #4d90fe;
+	border-radius: 50%;
+}
+
+/* ---- Column chooser */
+
+/* Opens in the corner, where it cannot make the page longer, until the script has measured and placed it */
+.bs-chooser {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1040;
+	display: flex;
+	flex-direction: column;
+	max-height: 420px;
+	padding: 6px 0;
+	background: rgba(255, 255, 255, .98);
+	border: 1px solid rgba(100, 100, 100, .4);
+	border-radius: 3px;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+}
+
+.bs-chooser-head {
+	flex: none;
+	padding: 5px;
+}
+
+/* The box follows the width of the list and never widens it */
+.bs-chooser-search {
+	display: block;
+	width: 0;
+	min-width: 100%;
+	padding: 4px 8px;
+	color: #333;
+	background: #fff;
+	border: 1px solid #d5d5d5;
+	border-top-color: #b5b5b5;
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .1);
+	outline: none;
+}
+
+.bs-chooser-search::placeholder {
+	color: #757575;
+}
+
+.bs-chooser ul {
+	flex: 1 1 auto;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.bs-chooser li {
+	padding: 0 27px;
+	line-height: 2.7em;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+/* Taller rows for a finger */
+@media (pointer: coarse) {
+	.bs-chooser li {
+		padding: 4.5px 27px;
+	}
+}
+
+.bs-chooser li.bs-ticked {
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='11' fill='%23333'%3E%3Cpath d='M0 6.2 1.6 4.6 4.6 7 11.4.2 13 1.4 5 10.6Z'/%3E%3C/svg%3E") 9px center no-repeat;
+}
+
+.bs-chooser li.bs-focused {
+	color: #fff;
+	background-color: #357ae8;
+}
+
+.bs-chooser li.bs-ticked.bs-focused {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='11' fill='%23fff'%3E%3Cpath d='M0 6.2 1.6 4.6 4.6 7 11.4.2 13 1.4 5 10.6Z'/%3E%3C/svg%3E");
+}
+
+/* ---- Waiting */
+
+.bs-busy {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	overflow: hidden;
+	background: rgba(242, 240, 240, .64);
+}
+
+.bs-busy-dots {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 50px;
+	height: 50px;
+	margin: -32px 0 0 -25px;
+	animation: bs-turn 2s linear infinite;
+}
+
+.bs-busy-dots i {
+	position: absolute;
+	top: 0;
+	right: 10px;
+	width: 30px;
+	height: 30px;
+	background: #4d90fe;
+	border-radius: 50%;
+	animation: bs-swell 2s ease-in-out infinite;
+}
+
+.bs-busy-dots i + i {
+	top: auto;
+	bottom: 0;
+	animation-delay: -1s;
+}
+
+@keyframes bs-turn {
+	to { transform: rotate(360deg); }
+}
+
+@keyframes bs-swell {
+	0%, 100% { transform: scale(0); }
+	50% { transform: scale(1); }
+}
+
+@keyframes bs-blink {
+	to { opacity: .4; }
+}
+
+/* ---- Popup */
+
+.bs-popup {
+	position: fixed;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	background: rgba(255, 255, 255, .98);
+	border: 1px solid rgba(100, 100, 100, .4);
+	border-radius: 3px;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+}
+
+.bs-popup-header {
+	position: relative;
+	flex: none;
+	padding: 11px;
+}
+
+.bs-popup-title {
+	line-height: 20px;
+}
+
+.bs-popup-close {
+	position: absolute;
+	top: 5px;
+	right: 3px;
+	padding: 0 10px;
+	color: #808080;
+	font-size: 21px;
+	line-height: 24.5px;
+	background: none;
+	border: none;
+	opacity: .5;
+}
+
+.bs-popup-close:hover {
+	color: #000;
+}
+
+.bs-popup-content {
+	position: relative;
+	flex: 1 1 auto;
+	padding: .7em .7em .5em;
+	overflow: auto;
+}

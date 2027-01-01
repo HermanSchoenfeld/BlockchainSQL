@@ -12,7 +12,7 @@ using Sphere10.Framework.Web.AspNetCore.MVC;
 
 namespace BlockchainSQL.Web.Models {
 
-	public class ContactFormInput : AweFormModelBase {
+	public class ContactFormInput : AjaxFormModelBase {
 
 		public override string FormName => "Contact";
 

@@ -6,18 +6,14 @@
 //
 // This notice must not be removed when duplicating this file or its contents, in whole or in part.
 
-using System;
-using System.Text.Encodings.Web;
-using Sphere10.Framework;
 using Sphere10.Framework.Web.AspNetCore.MVC;
-using Microsoft.AspNetCore.Html;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Omu.AwesomeMvc;
 
 namespace BlockchainSQL.Web {
 
-	public class AweFormModelBase : FormModelBase {
+	/// <summary>The model of a form that <see cref="AjaxFormScope{T}"/> renders.</summary>
+	public class AjaxFormModelBase : FormModelBase {
 
+		/// <summary>The form's name, which is also the action of <c>FormController</c> it posts to.</summary>
 		public virtual string FormName { get; set; }
 	}
 }

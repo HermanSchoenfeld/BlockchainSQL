@@ -12,16 +12,17 @@ using Sphere10.Framework;
 using Sphere10.Framework.Web.AspNetCore.MVC;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Omu.AwesomeMvc;
 
 namespace BlockchainSQL.Web {
 
-	[Obsolete]
-	public sealed class AweFormScope<T> : IDisposable where T : AweFormModelBase {
+	/// <summary>Renders a form that is sent without leaving the page, and shows the server's answer below it.</summary>
+	/// <remarks>
+	/// The script <c>wwwroot/js/site/controls.js</c> sends every form that carries <c>data-ajax-form</c>. It calls the two functions this
+	/// scope writes beside the form: one before sending, which disables the button, and one with the server's <see cref="FormResult"/>.
+	/// An answer that is markup instead, which is the form with its validation messages, replaces the form's content.
+	/// </remarks>
+	public sealed class AjaxFormScope<T> : IDisposable where T : AjaxFormModelBase {
 		public const string DefaultControllerName = "Form";
-
-		//private const string ErrorDivHtml = 
-		//    @"<div class=""alert alert-danger""><button type=""button"" class=""close"" data-dismiss=""alert"" aria-hidden=""true"">�</button>{0}</div>";
 
 		private const string ResultDivHtml = @"<div id=""{0}""></div>";
 
@@ -92,11 +93,11 @@ else
 
 		private readonly bool _resetOnSuccess;
 
-		public AweFormScope(IHtmlHelper<T> htmlHelper, T formModel, string clientFormClass = null, bool resetOnSuccess = true)
+		public AjaxFormScope(IHtmlHelper<T> htmlHelper, T formModel, string clientFormClass = null, bool resetOnSuccess = true)
 		:this(htmlHelper, formModel.FormName, DefaultControllerName, formModel, clientFormClass, resetOnSuccess) {
 		}
 
-		public AweFormScope(IHtmlHelper<T> htmlHelper, string action, string controller, T formModel, string clientFormClass = null, bool resetOnSuccess = true) {
+		public AjaxFormScope(IHtmlHelper<T> htmlHelper, string action, string controller, T formModel, string clientFormClass = null, bool resetOnSuccess = true) {
 			_formID = "_" + formModel.ID;
 			_htmlHelper = htmlHelper;
 			_formName = formModel.FormName;
@@ -112,7 +113,10 @@ else
 					FormMethod.Post,
 					new {
 						id = _formID,
-						@class = _formClass + (!string.IsNullOrWhiteSpace(clientFormClass) ? (" " + clientFormClass) : string.Empty)
+						@class = _formClass + (!string.IsNullOrWhiteSpace(clientFormClass) ? (" " + clientFormClass) : string.Empty),
+						data_ajax_form = "true",
+						data_before_submit = $"F{_formID}_BeforeSubmit",
+						data_success = $"F{_formID}_Success"
 					});
 				//Write(htmlHelper.HiddenFor(o => o.ID, new { @Value = formModel.ID.ToString() }));
 			} else {
@@ -128,15 +132,6 @@ else
 				Write(ResultDivHtml, _formResultID);
 				Write(BeforeSubmitJS.FormatWith(_formID, "/images/bx_loader.gif"));
 				Write(JsonSuccessJS.FormatWith(_formID, _formResultID, _resetOnSuccess));
-
-				Write(_htmlHelper
-					.Awe()
-					.Form()
-					.FormClass(_formClass)
-					.Confirm(false)
-					.Success("F" + _formID + "_Success")
-					.FillFormOnContent(true)
-					.BeforeSubmit("F" + _formID + "_BeforeSubmit"));
 			}
 		}
 

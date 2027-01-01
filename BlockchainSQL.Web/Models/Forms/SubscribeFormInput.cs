@@ -12,7 +12,7 @@ using Sphere10.Framework.Web.AspNetCore.MVC;
 
 namespace BlockchainSQL.Web.Models {
 
-	public class SubscribeFormInput : AweFormModelBase {
+	public class SubscribeFormInput : AjaxFormModelBase {
 
 		public override string FormName => "Subscribe";
 
