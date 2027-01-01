@@ -2,7 +2,21 @@
 
 All notable changes to BlockchainSQL Server are recorded here, newest first.
 
-## After 1.2.0
+## 1.2.1 (2 January 2027)
+
+Published as `blockchainsql-portable-1.2.1.zip` on the GitHub release of the tag `v1.2.1`. Existing databases and settings work unchanged.
+
+### Fixed
+
+- **The service connects to the node port that was set.** It always used 8333 and ignored the port of the install wizard and of `bsql install --port`. If you once set another port, check that it is your node's port: the service uses it from this version on. Port 0 is no longer accepted.
+- **The Windows program has one Help menu.** It had two. The manuals are now at the top of the one that remains. The Options and Screens menus are gone, because the program has nothing to put in them.
+- **The Generate Database button of the Database Generator window shows its whole text.** It could show only "Generate".
+- **The web explorer saves its database connections only when they work.** It saved them first and then tried them. A first configuration that named a database without tables was therefore kept, and without an administrator nobody could correct it. The form now says which database has no tables, and nothing is saved.
+- **The command-line help names the product.** `bsql --help` printed `{ProductName}` and other placeholders instead of the name, version, copyright and company.
+- **The program's banner shows the full version.** It showed only the first two numbers, so this version would have called itself 1.2.
+- **The install wizard's review shows all its lines at once.** With the web explorer enabled the last line was cut off.
+
+### Changed
 
 - **Continuous integration.** GitHub builds and tests every push and publishes the portable download as the release of a version tag. See the README.
 - **The web explorer's grids, popup and forms are our own code.** They look and behave as before. The two proprietary ASP.net Awesome libraries, their scripts, styles and pictures are no longer part of the source, so the web explorer holds no proprietary code. The README describes the new parts.
@@ -18,6 +32,10 @@ All notable changes to BlockchainSQL Server are recorded here, newest first.
 | Sorting the list of blocks by reward | The server failed, with the same loading screen | Sorted, the newest block first among equal rewards |
 | Signing in, signing out and saving the configuration | It worked, but the page stayed as it was and said nothing | Signing in opens the configuration, signing out the query page, saving the explorer |
 | The bottom of every page | A stray `;` | Nothing |
+
+### Corrected in the notes of 1.2.0
+
+- The notes said that a command's result is in `installer.log`. It is not. The note now says what the exit code tells.
 
 ## 1.2.0 (31 December 2026)
 
@@ -60,8 +78,8 @@ Published as `blockchainsql-portable-1.2.0.zip` on the GitHub release of the tag
 - The web explorer's sign-in does not lock after repeated wrong passwords. Choose a long administrator password.
 - A query that starts with `WITH` is refused. Write it with a derived table in `FROM`.
 - The removal of the service's registration after a failed start is verified by reading the code only. Windows reports a failed start to the installer only when the program never answers the service manager, which could not be brought about in a test installation. If an installation fails and the service is still listed, remove it with `sc delete "BlockchainSQL Server"` from an administrator prompt.
-- When a command such as `bsql web-admin` or `bsql install` cannot use the console it was started from, it now runs without one, so it may print nothing there. Its result is in `installer.log`, and its exit code is 0 on success. This guard (`CommandPromptAttachment`) is temporary: the cause is in the Sphere10 Framework, and the guard goes when BlockchainSQL builds on a Framework that has the fix.
-- The web explorer needs two proprietary ASP.net Awesome libraries. Later versions do not.
+- When a command such as `bsql web-admin` or `bsql install` cannot use the console it was started from, it now runs without one, so it may print nothing there. Its exit code then tells the result: 0 is success. The reason of a failure is printed only, so repeat a failed command in a console of its own to read it. This guard (`CommandPromptAttachment`) is temporary: the cause is in the Sphere10 Framework, and the guard goes when BlockchainSQL builds on a Framework that has the fix.
+- The web explorer needs two proprietary ASP.net Awesome libraries. Version 1.2.1 does not.
 
 ## 1.1.0 (3 June 2023)
 
