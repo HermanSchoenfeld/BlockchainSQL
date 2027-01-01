@@ -25,7 +25,7 @@ namespace BlockchainSQL.Processing {
 			if (!IPAddress.TryParse(IP, out _))
 				result.AddError($"IP address is invalid: {IP??"(NULL)"}");
 
-			if (Port < 0 || Port > 65535)
+			if (Port < 1 || Port > 65535)
 				result.AddError($"Port was not a valid TCP/IP port: {Port}");
 
 			if (PollRateSEC < 1 || PollRateSEC > 1000) 

@@ -94,16 +94,15 @@ namespace BlockchainSQL.Server {
 			var connectionString = database.ConnectionString;
 
 			using (var scope = new BizLogicScope(dbmsType, connectionString, SystemLog.Logger)) {
-				var nodeIP = scope.Settings.Get<ServiceNodeSettings>().IP;
-				int? nodePort = null; // TODO add port setting
-				var nodeValidation = await ValidateNode(nodeIP, nodePort);
+				var nodeSettings = scope.Settings.Get<ServiceNodeSettings>();
+				var nodeValidation = await ValidateNode(nodeSettings.IP, nodeSettings.Port);
 				if (!nodeValidation.IsSuccess)
 					throw new ApplicationException("Failed to connect to Bitcoin node. " + nodeValidation.ErrorMessages.ToParagraphCase());
 
-				using (var nodeStream = BizLogicFactory.NewNodeBlockStream(NodeEndpoint.For(nodeIP, nodePort), 1)) {
+				using (var nodeStream = BizLogicFactory.NewNodeBlockStream(NodeEndpoint.For(nodeSettings.IP, nodeSettings.Port), 1)) {
 					var blockStreamParser = BizLogicFactory.NewNodeStreamParser(nodeStream, BizLogicFactory.NewBlockLocator(), BizLogicFactory.NewPreProcessor(false, true), BizLogicFactory.NewPostProcessor(), BizLogicFactory.NewBlockStreamPersistor());
 					Action<int> progressHandler = i => Tools.Lambda.NoOp();
-					await blockStreamParser.Parse(cancelToken, progressHandler, false,  TimeSpan.FromSeconds(scope.Settings.Get<ServiceNodeSettings>().PollRateSEC));
+					await blockStreamParser.Parse(cancelToken, progressHandler, false,  TimeSpan.FromSeconds(nodeSettings.PollRateSEC));
 				}
 			}
 		}

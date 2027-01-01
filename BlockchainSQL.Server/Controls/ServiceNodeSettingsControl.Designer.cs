@@ -131,7 +131,7 @@ namespace BlockchainSQL.Server.Controls {
 			this._portExplanationLabel.Name = "_portExplanationLabel";
 			this._portExplanationLabel.Size = new System.Drawing.Size(620, 15);
 			this._portExplanationLabel.TabIndex = 5;
-			this._portExplanationLabel.Text = "The node\'s port, from 0 to 65535. Bitcoin Core listens on 8333.";
+			this._portExplanationLabel.Text = "The node\'s port, from 1 to 65535. Bitcoin Core listens on 8333.";
 			//
 			// _pollRateLabel
 			//
