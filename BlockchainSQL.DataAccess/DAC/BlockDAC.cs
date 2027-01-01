@@ -60,8 +60,12 @@ namespace BlockchainSQL.DataAccess {
             if (sortOptions == null)
                 sortOptions = new SortOption[0];
 
-            if (sortOptions.Select(so => so.Name.ToUpperInvariant()).Any(n => !n.IsIn("ID", "HEIGHT", "TIMESTAMPUNIX", "TIMESTAMPUTC", "SIZE", "TRANSACTIONCOUNT", "OUTPUTSBTC", "FEESBTC", "NONCE")))
-                throw new ArgumentOutOfRangeException("Allowed sort columns are ID, Height, TimeStampUnix or Size");
+            if (sortOptions.Select(so => so.Name.ToUpperInvariant()).Any(n => !n.IsIn("ID", "HEIGHT", "TIMESTAMPUNIX", "TIMESTAMPUTC", "SIZE", "TRANSACTIONCOUNT", "OUTPUTSBTC", "REWARDBTC", "FEESBTC", "NONCE")))
+                throw new ArgumentOutOfRangeException(nameof(sortOptions), "Allowed sort columns are ID, Height, TimeStampUnix, TimeStampUtc, Size, TransactionCount, OutputsBTC, RewardBTC, FeesBTC and Nonce");
+
+            // Very many blocks have the same reward. Without a second column the database may return a block on two pages and another on none.
+            if (sortOptions.Any(so => so.Name.ToUpperInvariant() == "REWARDBTC") && sortOptions.All(so => so.Name.ToUpperInvariant() != "ID"))
+                sortOptions = sortOptions.Append(new SortOption("ID", SortDirection.Descending)).ToArray();
 
             var builder = CreateSQLBuilder();
             builder.EmitOrderByExpression(sortOptions);
