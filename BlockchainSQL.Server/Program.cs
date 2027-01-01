@@ -24,12 +24,12 @@ namespace BlockchainSQL.Server {
 
 		private static CommandLineParameters Arguments = new CommandLineParameters() {
 			Header = new[] {
-				"{ProductName} {ProductVersion} ({ProductUrl})",
+				"{ProductName} {ProductLongVersion} ({ProductUrl})",
 				"{CopyrightNotice}"
 			},
 
 			Footer = new[] {
-				"Developed by {CompanyName} (ABN: {CompanyNumber} Web: {CompanyUrl})"
+				"Developed by {CompanyName} ({CompanyNumber}, {CompanyUrl})"
 			},
 
 			Commands = new CommandLineCommand[] {
@@ -86,6 +86,8 @@ namespace BlockchainSQL.Server {
 					}
 					var userArgs = userArgsResult.Value;
 					if (userArgs.HelpRequested) {
+						// The started Framework fills in the product's details, such as {ProductName}
+						BuildFramework().StartFramework();
 						Arguments.PrintHelp();
 						return;
 					}
