@@ -22,4 +22,7 @@ if ($LASTEXITCODE -ne 0) {
 	throw 'BlockchainSQL.Web publish failed.'
 }
 
+# The GPL requires its text to go with the program
+Copy-Item (Join-Path $PSScriptRoot 'LICENSE'), (Join-Path $PSScriptRoot 'COPYRIGHT') -Destination $publishDirectory
+
 Write-Output "Published BlockchainSQL Server and Web to $publishDirectory"
