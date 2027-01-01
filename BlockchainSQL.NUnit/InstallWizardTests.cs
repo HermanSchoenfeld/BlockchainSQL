@@ -139,6 +139,11 @@ namespace BlockchainSQL.NUnit {
 			Assert.That(webSettings.Injected, Is.EqualTo(webExplorer ? new[] { typeof(WebDatabaseScreen), typeof(WebBlockchainDatabaseScreen) } : Type.EmptyTypes));
 			var review = FindControl<TextBox>(dialog, "_detailsTextBox").Lines;
 			Assert.That(review, Does.Contain($"Installation Directory: {model.ServiceDirectory}"));
+
+			// The whole review is in view: its last line ends inside the box
+			var details = FindControl<TextBox>(dialog, "_detailsTextBox");
+			var lastLine = details.GetPositionFromCharIndex(details.GetFirstCharIndexFromLine(details.GetLineFromCharIndex(details.TextLength - 1)));
+			Assert.That(lastLine.Y + details.Font.Height, Is.LessThanOrEqualTo(details.ClientSize.Height));
 			Assert.That(review, Does.Contain("Blockchain Database: BlockchainSQL On localhost (SQL Server)"));
 			Assert.That(review, Does.Contain(webExplorer ? "Web Explorer: Enabled, HTTP Port 5000" : "Web Explorer: Disabled"));
 			if (webExplorer) {

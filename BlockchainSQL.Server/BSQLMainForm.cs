@@ -21,9 +21,20 @@ namespace BlockchainSQL.Server {
 	public partial class BSQLMainForm : MainForm {
 		public BSQLMainForm() {
 			InitializeComponent();
+			// The manuals head the Help menu that every application window has
+			ToolStripItem[] manuals = [_productManualMenuItem, _hardwareManualMenuItem, _manualSeparator];
+			for (var index = 0; index < manuals.Length; index++)
+				HelpToolStripMenuItem.DropDownItems.Insert(index, manuals[index]);
 			base.MenuStrip.Visible = true;
 			base.ToolStrip.Visible = false;
 			base.StatusStrip.Visible = false;
+		}
+
+		protected override void OnLoad(EventArgs e) {
+			base.OnLoad(e);
+			// This program has no application screens, so the menus that list them and set their options have nothing to offer
+			ScreensToolStripMenuItem.Available = false;
+			OptionsToolStripMenuItem.Available = false;
 		}
 
 		protected override void OnActivated(EventArgs e) {
@@ -81,14 +92,6 @@ namespace BlockchainSQL.Server {
 			await OpenForm<DiagnosticForm>();
 		}
 
-		private async void _aboutMenuItem_Click(object sender, EventArgs e) {
-			try {
-				await ShowAboutBox();
-			} catch (Exception error) {
-				await ExceptionDialog.ShowAsync(this, error);
-			}
-		}
-
 		private async void _productManualMenuItem_Click(object sender, EventArgs e) {
 			try {
 				var launcher = Sphere10Framework.Instance.ServiceProvider.GetService<IWebsiteLauncher>();
@@ -102,14 +105,6 @@ namespace BlockchainSQL.Server {
 			try {
 				var launcher = Sphere10Framework.Instance.ServiceProvider.GetService<IWebsiteLauncher>();
 				await launcher.LaunchWebsiteAsync("https://sphere10.com/products/blockchainsql/hardware-guide");
-			} catch (Exception error) {
-				await ExceptionDialog.ShowAsync(this, error);
-			}
-		}
-
-		private async void _aboutMenuItem_Click_1(object sender, EventArgs e) {
-			try {
-				await ShowAboutBox();
 			} catch (Exception error) {
 				await ExceptionDialog.ShowAsync(this, error);
 			}

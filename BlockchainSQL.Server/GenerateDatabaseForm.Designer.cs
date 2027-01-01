@@ -78,7 +78,7 @@ namespace BlockchainSQL.Server {
 			this._loadingCircle.BackColor = System.Drawing.Color.Transparent;
 			this._loadingCircle.Color = System.Drawing.Color.DarkGray;
 			this._loadingCircle.InnerCircleRadius = 5;
-			this._loadingCircle.Location = new System.Drawing.Point(327, 279);
+			this._loadingCircle.Location = new System.Drawing.Point(316, 279);
 			this._loadingCircle.Margin = new System.Windows.Forms.Padding(2);
 			this._loadingCircle.Name = "_loadingCircle";
 			this._loadingCircle.NumberSpoke = 12;
@@ -94,10 +94,10 @@ namespace BlockchainSQL.Server {
 			// _generateDatabaseButton
 			// 
 			this._generateDatabaseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-			this._generateDatabaseButton.Location = new System.Drawing.Point(363, 277);
+			this._generateDatabaseButton.Location = new System.Drawing.Point(352, 277);
 			this._generateDatabaseButton.Margin = new System.Windows.Forms.Padding(2);
 			this._generateDatabaseButton.Name = "_generateDatabaseButton";
-			this._generateDatabaseButton.Size = new System.Drawing.Size(114, 27);
+			this._generateDatabaseButton.Size = new System.Drawing.Size(125, 27);
 			this._generateDatabaseButton.TabIndex = 7;
 			this._generateDatabaseButton.Text = "Generate Database";
 			this._generateDatabaseButton.UseVisualStyleBackColor = true;

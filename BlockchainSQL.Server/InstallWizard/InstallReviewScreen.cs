@@ -22,7 +22,7 @@ namespace BlockchainSQL.Server {
 	/// </summary>
 	public partial class InstallReviewScreen : InstallWizardScreenBase {
 		// The longest review, with the web explorer enabled.
-		private const int DetailLines = 10;
+		private const int DetailLines = 11;
 
 		public InstallReviewScreen() {
 			InitializeComponent();
